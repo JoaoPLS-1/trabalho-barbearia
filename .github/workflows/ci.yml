@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       mysql:
-        description: Executar integração e seed em MySQL descartável
+        description: Executar integração, recepção no navegador e seed com MySQL
         type: boolean
         required: false
         default: false
@@ -100,6 +100,20 @@ jobs:
       - run: npm run db:generate
       - name: Migrações e integração no banco exclusivo
         run: npm run test:integration
+      - name: Instalar Chromium para o ensaio com MySQL
+        run: npx --no-install playwright install --with-deps chromium
+      - name: Ensaiar a recepção com API e MySQL reais
+        run: npm run test:acceptance
+      - name: Guardar evidências do ensaio MySQL
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: recepcao-mysql
+          path: |
+            frontend/test-results/mysql/
+            frontend/playwright-report/mysql/
+          retention-days: 7
+          if-no-files-found: ignore
       - name: Exercitar o comando de seed duas vezes no banco descartável
         env:
           DATABASE_URL: ${{ env.DATABASE_TEST_URL }}
