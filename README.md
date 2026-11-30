@@ -4,7 +4,7 @@ Sistema para a recepção operar clientes, profissionais, serviços e agendament
 
 ## Estado do desenvolvimento
 
-A API da aula está em preparação para integração com o front-end. Os cadastros possuem busca paginada, telefone normalizado, preço decimal e desativação com histórico preservado. A agenda da API oferece disponibilidade, reserva com chave de operação, finalização e painel de pendências. A recepção web já oferece seleção e troca de empresa, dashboard e detalhes. Os cadastros web, o formulário de agendamento e os dados de demonstração serão entregues nas próximas partes.
+A recepção web e a API estão integradas: seleção de empresa, painel, cadastros, disponibilidade, reservas, finalização e histórico. O seed prepara duas empresas fictícias no MySQL. A instalação e os comandos de validação estão abaixo; a [verificação de entrega](VERIFICACAO.md) registra os resultados e seu alcance.
 
 ## Arquitetura e decisões
 
@@ -12,7 +12,7 @@ A API da aula está em preparação para integração com o front-end. Os cadast
 - Empresa corrente enviada pelo header x-empresa-id. A API valida o contexto e restringe as operações à empresa.
 - Profissionais e serviços usam desativação para preservar histórico.
 - A API copia os dados contratados e implementa a confirmação transacional de reservas; a confirmação foi exercitada pelos testes de integração com MySQL real.
-- Agendamentos pendentes serão resolvidos pela recepção como concluídos, cancelados ou faltas.
+- Agendamentos pendentes são resolvidos pela recepção como concluídos, cancelados ou faltas.
 - Pagamentos, estoque e integração automática com WhatsApp ficam fora da primeira entrega.
 
 O planejamento detalhado fica na pasta local docs/, ignorada pelo Git. As instruções necessárias para executar o produto permanecem neste README.
@@ -27,25 +27,29 @@ As ferramentas Nest/Angular instaladas exigem uma revisão mais recente do Node 
 
 ## Executar a API
 
-1. Instalar dependências:
+1. Clonar o repositório e instalar as dependências na raiz:
 
    ```bash
+   git clone https://github.com/JoaoPLS-1/trabalho-barbearia.git
+   cd trabalho-barbearia
    npm ci
    ```
 
 2. Copiar .env.example para .env e preencher DATABASE_URL com a conexão de desenvolvimento. Não versionar esse arquivo.
-3. Criar o banco e aplicar as migrações existentes com um usuário autorizado a fazê-lo:
+3. Criar um banco vazio no MySQL, por exemplo `CREATE DATABASE barbearia CHARACTER SET utf8mb4;`, e conceder ao usuário da conexão acesso a esse banco. Aplicar as migrações existentes:
 
    ```bash
    npm run db:generate
    npm run db:migrate
    ```
 
-4. Iniciar a API:
+4. Para a demonstração, executar `npm run db:seed`. O seed é opcional e explícito; em um banco vazio, cria as empresas que aparecem na entrada. Depois, iniciar a API:
 
    ```bash
    npm run start:dev
    ```
+
+5. Em outro terminal na raiz, executar `npm run dev:web` e abrir http://127.0.0.1:5173. Selecionar Aurora Centro ou Aurora Vila para começar.
 
 Porta padrão: 3000. O front usará 5173. CORS_ORIGINS aceita origens HTTP separadas por vírgula, sem caminho ou barra final; os padrões permitem localhost e 127.0.0.1 na porta 5173. Essa configuração permite comunicação entre portas e não substitui regras de empresa na API.
 
@@ -187,7 +191,7 @@ npm run test:web:e2e
 
 O comando gera o cliente Prisma, compila a API e inicia servidores de teste nas portas 5173 e 43117, encerrados pelo Playwright ao terminar. A API de teste só aceita NODE_ENV=test e não conecta ao MySQL. Não iniciar outro serviço nessas portas durante a verificação.
 
-Os dados de teste ficam somente em frontend/test e frontend/e2e; não há modo de demonstração com respostas fictícias no front de produção. Para usar o produto com dados persistidos, executar a API normal com seu MySQL configurado.
+Os dados isolados dos testes sem SQL ficam em frontend/test e frontend/e2e; não há modo de demonstração com respostas fictícias no front de produção. Para usar o produto com dados persistidos, executar a API normal com seu MySQL configurado.
 
 ## Colaboração
 
@@ -252,7 +256,7 @@ A configuração usa o [seed explícito do Prisma 7](https://www.prisma.io/docs/
 
 O workflow .github/workflows/ci.yml roda em pushes para main e parte/** e em pull requests. Ele instala pelo lockfile, gera Prisma, verifica tipagem, builds e lint da API/front/ferramentas, executa testes unitários e HTTP com persistência isolada e percorre os fluxos Playwright com Chromium. Em CI, um relatório HTML e as evidências disponíveis do navegador ficam como artefato por sete dias. Os resultados remotos ficam disponíveis nas [execuções da CI](https://github.com/JoaoPLS-1/trabalho-barbearia/actions/workflows/ci.yml).
 
-A integração com MySQL foi validada localmente. Na CI, ela é um job manual: abrir Actions, selecionar Verificar aplicação e Run workflow na branch desejada, marcando mysql. Esse job cria MySQL 8.4 descartável, usa somente barbearia_test, aplica migrações, executa as suítes de integração e exercita o comando de seed duas vezes. Não utiliza credenciais pessoais nem o banco de desenvolvimento. As credenciais escritas no YAML são exclusivas do serviço temporário do job.
+A integração com MySQL foi validada localmente. Na CI, ela é um job manual: abrir Actions, selecionar Verificar aplicação e Run workflow na branch desejada, marcando mysql. Esse job cria MySQL 8.4 descartável, usa somente barbearia_test, aplica migrações, executa a integração, os dois ensaios de recepção com navegador e MySQL real e exercita o comando de seed duas vezes. Não utiliza credenciais pessoais nem o banco de desenvolvimento. As credenciais escritas no YAML são exclusivas do serviço temporário do job.
 
 O job manual usa os [serviços descartáveis do GitHub Actions](https://docs.github.com/en/actions/tutorials/use-containerized-services/use-docker-service-containers). DATABASE_TEST_URL continua exigindo banco terminado em _test, diferente de DATABASE_URL. Os testes removem somente dados que a própria suíte criou; a suíte de seed recusa um namespace de demonstração previamente ocupado em vez de apagá-lo.
 
@@ -296,3 +300,27 @@ O primeiro seed inseriu 12 atendimentos. A repetição inseriu zero e reaproveit
 Há seis atendimentos AGENDADOS, dois CONCLUIDOS, dois CANCELADOS e dois FALTOU. Consultas pela API real confirmaram, por empresa, três clientes, três pendências (uma atrasada) e seis atendimentos no histórico. Consultar o cliente de uma empresa com o contexto da outra retornou 404. Ao final da suíte, o banco de testes ficou sem empresas e atendimentos criados pelos testes.
 
 As conexões locais estão em .env e .env.test.local, ignorados pelo Git. Credenciais não são incluídas no repositório. Os resultados de MySQL acima são locais; o job de banco do GitHub é uma verificação independente, habilitada pela opção manual do workflow.
+
+## Ensaio completo com MySQL real
+
+Com `.env.test.local` configurado conforme Integração com MySQL e Chromium instalado, executar:
+
+```bash
+npm run test:acceptance
+```
+
+O comando valida o banco exclusivo terminado em `_test`, gera Prisma, aplica migrações, compila a API e inicia Vite na porta 5174 e NestJS na 43118. A API usa Prisma e MySQL reais, sem interceptar respostas. Manter essas portas livres. Não executar as suítes MySQL simultaneamente no mesmo banco.
+
+O ensaio cria as duas empresas fictícias no banco de testes e recusa IDs de demonstração já ocupados. Ao terminar, remove somente os registros dessas empresas criados pelo ensaio. O banco apontado por `DATABASE_URL` permanece separado e preservado. Não executar seed manual nesse banco de testes antes do ensaio: o namespace precisa estar disponível.
+
+Os dois cenários cobrem cadastro rápido, reserva com vários serviços, conclusão de pendência antiga, cancelamento, preço histórico após edição do catálogo, desativação com aviso, troca de empresa, isolamento e navegação no celular. Capturas ficam em `frontend/test-results/mysql/`. Com `CI=true`, o relatório HTML fica em `frontend/playwright-report/mysql/`; esses diretórios são ignorados pelo Git. Na CI manual, o relatório é disponibilizado como artefato por sete dias.
+
+## Problemas comuns de instalação
+
+- Entrada sem empresas: conferir `DATABASE_URL`, migrações e executar `npm run db:seed` no banco de demonstração.
+- Erro de conexão: verificar serviço MySQL, banco existente e permissões do usuário indicado no `.env`. Senhas com caracteres reservados devem estar codificadas na URL.
+- Erro de versão das ferramentas: conferir `node --version` e usar `.nvmrc`; instalar com `npm ci` na raiz.
+- Falha de comunicação entre front e API: conferir porta 3000, `VITE_API_URL` e `CORS_ORIGINS`; reiniciar os processos após alterar os arquivos de ambiente.
+- Porta ocupada nos testes: encerrar a instância anterior antes de repetir. O ensaio MySQL usa portas diferentes da suíte de navegador sem SQL.
+
+O sistema não possui autenticação por requisito do trabalho. O header de empresa controla o contexto e os vínculos, mas não identifica nem autoriza uma pessoa; uso público exige uma camada de autenticação e autorização.

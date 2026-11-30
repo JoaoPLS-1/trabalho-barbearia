@@ -69,3 +69,6 @@ report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
 /frontend/coverage/
 /frontend/test-results/
 /frontend/playwright-report/
+
+# Roteiro mantido apenas no ambiente local
+/APRESENTACAO.md
