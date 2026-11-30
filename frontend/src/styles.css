@@ -2250,3 +2250,17 @@ button:disabled {
   padding: 2px;
   scrollbar-gutter: stable;
 }
+
+/* O contexto da empresa precisa ficar legível também no celular. */
+@media (max-width: 740px) {
+  .topbar {
+    height: auto;
+    min-height: 86px;
+    padding: 14px 16px;
+  }
+  .topbar-company strong {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    overflow: visible;
+  }
+}

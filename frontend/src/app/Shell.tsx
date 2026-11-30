@@ -163,7 +163,7 @@ export function Shell() {
             </span>
             <div>
               <span>Você está atendendo em</span>
-              <strong>{company.nome}</strong>
+              <strong title={company.nome}>{company.nome}</strong>
             </div>
           </div>
         </header>
