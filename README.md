@@ -6,6 +6,142 @@ Sistema para a recepção operar clientes, profissionais, serviços e agendament
 
 A recepção web e a API estão integradas: seleção de empresa, painel, cadastros, disponibilidade, reservas, finalização e histórico. O seed prepara duas empresas fictícias no MySQL. A instalação e os comandos de validação estão abaixo; a [verificação de entrega](VERIFICACAO.md) registra os resultados e seu alcance.
 
+## Decisões de produto e respostas ao enunciado
+
+As respostas abaixo explicitam as escolhas do grupo para o desafio **Sistema de Barbearia**. Os quatro pontos fixos são preservados: escolha de empresa na entrada; dashboard de agendamentos não finalizados após a escolha; menu lateral com Cliente, Profissional, Serviço e Agendamento; e Alterar empresa no final do menu, voltando à escolha. A operação é feita pela recepção, sem login, conforme o enunciado.
+
+### Quem atende e qual volume orientou o projeto
+
+Adotamos como **hipótese de projeto**, e não como resultado de pesquisa, uma pessoa de recepção com familiaridade básica com computador, alternando entre unidades e atendendo pedidos por telefone, WhatsApp e balcão. Consideramos **20–40 registros de agendamento por unidade/dia** para orientar a organização do fluxo. Esse intervalo não é capacidade medida, limite do sistema nem evidência de teste de carga.
+
+As principais dificuldades consideradas são interrupções, informação incompleta do cliente, consultar horários antes de prometê-los, lembrar a unidade em operação e retomar o trabalho após um erro. Por isso, priorizamos busca parcial, poucos campos, contexto de empresa visível, disponibilidade calculada, preservação de formulário e histórico. O atendimento por WhatsApp é humano: a recepção registra o pedido; não há integração automática com a plataforma.
+
+### O cliente está esperando no telefone
+
+A recepção não precisa abrir uma ficha extensa: nome e telefone com DDD resolvem o cadastro de cliente. Um contato existente pode ser encontrado por parte do nome ou telefone. Se for novo, o cadastro rápido acontece dentro do formulário de reserva e já seleciona o cliente. A consulta de horários acontece antes da oferta de um intervalo; preço e duração aparecem na seleção e na revisão. O botão de confirmação fica indisponível enquanto faltam dados obrigatórios ou há gravação em curso.
+
+Mantemos uma revisão explícita antes de gravar. A rapidez não justifica remover a oportunidade de conferir unidade, cliente, profissional e horário. Ao rejeitar uma reserva por conflito, o sistema mantém cliente e serviços e pede outro horário; não obriga a reconstruir o pedido inteiro.
+
+### Quantas etapas e interações aceitamos para reservar
+
+A meta escolhida é **seis etapas lógicas**: identificar cliente; selecionar serviços; escolher profissional; escolher data e horário; revisar; confirmar. Para o cenário de cliente existente, dois serviços e data futura, adotamos como referência **até dez interações de tarefa**, a partir de Novo agendamento já aberto.
+
+No ensaio desta revisão, o caminho com busca por nome e API/MySQL reais confirmou **dez interações de tarefa**:
+
+| Ação | Interações |
+| --- | ---: |
+| Preencher busca, confirmar busca e selecionar o cliente | 3 |
+| Selecionar dois serviços | 2 |
+| Selecionar profissional | 1 |
+| Preencher data | 1 |
+| Selecionar um horário disponível | 1 |
+| Abrir a revisão | 1 |
+| Confirmar a reserva | 1 |
+| **Total observado nesse cenário** | **10** |
+
+Cada preenchimento, seleção ou acionamento de um controle conta como uma interação de tarefa. Não contamos teclas individuais, cliques internos do calendário ou do seletor nativo, rolagem, entrada na empresa ou abertura do menu. Portanto, **não é uma contagem de cliques físicos nem uma medição de tempo**. Busca em outras páginas, cadastro novo, correção de dados e conflitos exigem interações adicionais. A meta é uma decisão do grupo e ainda não foi validada por pesquisa ou ensaio com atendentes reais.
+
+### Qual empresa está em operação e como corrigir uma escolha errada
+
+O nome da empresa aparece no cabeçalho e no menu; no celular, o cabeçalho permite quebra de linha para manter o nome completo legível. A revisão da reserva também identifica a unidade. Alterar empresa retorna à entrada, cancela consultas, limpa cache e reinicia o contexto depois de a navegação ser aceita.
+
+| Momento em que o erro é percebido | Recuperação implementada |
+| --- | --- |
+| Antes de enviar a reserva | Alterar empresa, confirmar o descarte se houver dados não salvos, escolher a unidade correta e preencher o pedido nesse contexto. O rascunho não é transferido entre empresas. |
+| Envio com resultado incerto | Permanecer na unidade original e consultar a operação. Se necessário, repetir o mesmo pedido com a mesma chave. Resolver a incerteza antes de trocar de contexto. |
+| Reserva confirmada e ainda AGENDADA | Na unidade incorreta, cancelar e manter o registro histórico. Depois, escolher a unidade correta e criar outra reserva com os cadastros e horários dessa unidade e uma nova chave. |
+| Atendimento já CONCLUÍDO, CANCELADO ou FALTOU | Não há reabertura, mudança para outro estado final nem transferência de empresa pela interface. É um limite conhecido da entrega; não apresentar alteração direta no banco como funcionalidade do produto. |
+
+O ensaio desta revisão cancelou uma reserva no Centro e criou outra na Vila. As reservas e os clientes permaneceram com identificadores distintos e empresas diferentes; o sistema não moveu nem reaproveitou um vínculo de outra unidade.
+
+### O que conferir de manhã e no meio da tarde
+
+**Ao abrir a operação de manhã**, conferir pendências de dias anteriores, verificar os agendamentos de hoje e filtrar por profissional para organizar o atendimento. **Durante a tarde**, acompanhar atrasos, registrar os desfechos já conhecidos e consultar horários restantes ou datas futuras antes de oferecer uma nova reserva.
+
+Usamos o mesmo dashboard nos dois momentos para não exigir outra navegação nem esconder pendências quando o turno muda. Não existe uma mudança automática de tela ou de prioridade por turno. O painel mostra todos os AGENDADOS; atrasado significa fim previsto já passado, com destaque e prioridade na lista. Os indicadores respeitam profissional e ignoram o filtro de data da lista para manter pendências globais visíveis. O dia civil usa o fuso da empresa.
+
+Pendente de finalização significa que a recepção ainda não registrou um desfecho. O sistema não presume falta só porque o horário passou. A pessoa responsável decide entre CONCLUIDO, CANCELADO e FALTOU. Conclusão e falta só são aceitas a partir do início previsto; cancelar pode ocorrer antes. Repetir o mesmo estado final é seguro; trocá-lo por outro é recusado.
+
+### Cadastros e histórico
+
+- **Cliente conhecido:** busca parcial por nome ou telefone, normalização do telefone e paginação. Filtros na URL permitem retomar a consulta.
+- **Cliente novo:** cadastro na área de clientes ou cadastro rápido na reserva, conforme o momento da operação. Telefone duplicado orienta procurar o contato existente.
+- **Profissional que saiu:** desativar impede novas reservas, mantém histórico e avisa sobre agendamentos ainda pendentes. A recepção resolve essas reservas; a saída da equipe não cancela tudo automaticamente.
+- **Preço, nome ou duração de serviço alterados:** o catálogo passa a orientar novas reservas. Atendimentos antigos mantêm os dados contratados nos itens; não recalculamos o passado com o preço atual.
+
+### O que pode dar errado e como a recepção continua
+
+| Situação | Resposta e ação disponível |
+| --- | --- |
+| API inacessível ou falha de rede em leitura | Mensagem de conexão e Tentar novamente. Falhas não apagam os campos de um formulário existente. |
+| Serviço demora | O cliente HTTP tem tempo limite padrão de 12 segundos por tentativa. Consultas elegíveis podem repetir uma vez; o tempo total percebido pode ser maior. A tela informa a demora e oferece recuperação. |
+| Campo recusado pela API | Mensagem do campo, com os valores digitados preservados. Campos extras não são aceitos pelo servidor. |
+| Telefone já cadastrado | Buscar o registro existente em vez de criar outro contato para o mesmo telefone na unidade. |
+| Horário ocupado por outra pessoa | HTTP 409 HORARIO_OCUPADO; preservar cliente e serviços, atualizar a disponibilidade e exigir outro horário. |
+| Empresa ou cadastro ficou inativo | Bloquear a operação incompatível e orientar nova seleção. A API revalida mesmo que a tela tenha carregado antes da alteração. |
+| Resposta de gravação perdida | Não assumir que falhou. Consultar o resultado da reserva pela chave ou a situação do atendimento antes de repetir explicitamente a mesma ação. |
+| Sair de formulário alterado | Confirmar descarte; enquanto salva ou há reserva incerta, bloquear navegação interna incompatível. |
+
+Estados finais não têm desfazer. As confirmações e a revisão protegem contra cliques acidentais, mas não substituem a conferência da recepção. Cancelar mantém o histórico; para remarcar, criar nova reserva. Não há exclusão de agendamento nem exclusão de cadastros pela interface.
+
+### Por que rejeitamos outras alternativas
+
+| Alternativa considerada | Escolha aplicada e motivo para o atendente |
+| --- | --- |
+| Entrar automaticamente na primeira empresa | Exigir escolha para reduzir operações na unidade errada. |
+| Pedir uma ficha extensa antes de agendar | Nome e telefone, com cadastro rápido, para não alongar a ligação. |
+| Ter um dashboard diferente por turno | Manter uma visão consistente de pendências e permitir filtros; a pessoa não precisa aprender dois fluxos. |
+| Apagar profissional ou serviço antigo | Desativar para manter reservas e histórico explicáveis. |
+| Atualizar reservas antigas com o preço do catálogo | Copiar o contratado para preservar o combinado com o cliente. |
+| Marcar falta ou cancelar automaticamente por atraso | Exigir decisão humana: o relógio não determina se o atendimento aconteceu. |
+| Cancelar todas as reservas de um profissional desativado | Avisar e permitir decisão caso a caso, evitando cancelamentos em massa sem contato com clientes. |
+| Alterar o horário no mesmo registro | Cancelar e reservar novamente, preservando o registro anterior e simplificando a rastreabilidade. |
+| Repetir POST automaticamente ao perder resposta | Consulta e repetição explícita com a mesma chave, porque a gravação pode ter ocorrido. |
+| Reservar definitivamente ao clicar em um horário livre | Revalidar na confirmação transacional, sem criar bloqueios temporários cuja expiração complicaria o fluxo. |
+
+Pagamentos exigiriam caixa e conciliação; estoque exigiria produtos e movimentos; integração automática com WhatsApp exigiria contas, eventos e dependências de um serviço externo. Foram adiados para concentrar a entrega na jornada de agendamento e finalização da recepção. Esses módulos não estão implementados. **A ausência de login é uma definição do enunciado, e não uma alternativa que o grupo resolveu descartar.**
+
+### A API sustenta as decisões
+
+O front consome a API em outra porta, com CORS de origens explícitas. A interface envia o contexto em `x-empresa-id`, e o servidor valida empresa ativa, DTOs, situação de cadastros, expediente, início futuro, sobreposição e finalização. Consultar disponibilidade não garante reserva: a transação confirma os vínculos e verifica novamente o intervalo.
+
+Consultas e relações compostas restringem dados ao contexto da empresa. Escolher outra unidade é permitido pelo requisito sem login; isso não equivale a autorizar pessoas. O header não é credencial de identidade. As regras não ficam somente no front, e os erros públicos têm mensagens compreensíveis, códigos e campos quando aplicável. `routes.http`, as suítes HTTP, a integração MySQL e os testes de navegador permitem verificar os caminhos usados pela recepção. O detalhamento e o alcance dos testes estão em [VERIFICACAO.md](VERIFICACAO.md).
+
+### Entrega e participação obrigatória
+
+Back-end e front-end ficam no mesmo repositório; as instruções deste README permitem preparar banco, migrações, seed e processos. Os dados fictícios permitem iniciar sem cadastrar tudo manualmente. A apresentação completa e os guias estão em `docs/apresentacao/` nos arquivos explicitamente versionados; capturas, fontes temporárias e o planejamento local continuam ignorados.
+
+**João, Helena e Victor devem todos apresentar**, conforme o documento. João conduz o problema, as decisões e a arquitetura; Helena conduz cadastros, experiência e situações de erro; Victor conduz reserva, desfechos, histórico e evidências. Todos devem entender a jornada completa. A divisão organiza a fala, não atribui autoria exclusiva de módulos. Funcionalidades adicionais devem ser justificadas pelo problema que resolvem: recuperação por chave evita duplicidade, histórico preserva o combinado e suporte a fuso mantém os horários da unidade coerentes.
+
+
+### Matriz de cobertura das perguntas do documento
+
+A apresentação revisada tem **95 slides**, com notas de fala. A tabela liga as 21 perguntas de produto e revisão da API às respostas do grupo. É um índice de cobertura do conteúdo, não uma certificação de usabilidade ou desempenho. A participação obrigatória dos três integrantes depende da apresentação oral.
+
+| Pergunta do enunciado | Resposta adotada | Slides revisados |
+| --- | --- | --- |
+| Perfil, volume diário e dificuldades | Hipótese de recepção e de 20–40 registros, sem pesquisa ou carga medida. | 3 |
+| Uso enquanto o cliente espera no telefone | Poucos campos, cadastro rápido, disponibilidade, revisão e preservação do pedido. | 4 |
+| Empresa visível e recuperação da escolha errada | Contexto visível e ações específicas antes, durante e depois da gravação. | 12, 13 |
+| O que conferir de manhã e à tarde | Mesma tela; pendências e organização de manhã; atrasos e desfechos durante o dia. | 16 |
+| Significado e tratamento de pendência | AGENDADO exige desfecho humano; estados finais têm regras. | 37, 40 |
+| Urgência no dashboard | Atrasados destacados e antes dos demais, com indicadores globais. | 14, 15 |
+| Encontrar cliente com informação parcial | Busca por parte do nome ou telefone, com paginação. | 18 |
+| Quando e onde cadastrar cliente novo | Cadastro na área de clientes ou dentro da reserva. | 29 |
+| Profissional que saiu e tem histórico | Desativação, preservação e aviso de pendências. | 22, 23 |
+| Mudança de preço e agendamentos antigos | Dados contratados copiados e preservados. | 25, 43 |
+| Passos aceitáveis para marcar | Seis etapas; cenário observado de dez interações de tarefa com escopo explícito. | 34, 35 |
+| Consultar horário antes de oferecer | Disponibilidade soma duração e revalida expediente e ocupação. | 27 |
+| O que pode dar errado ao marcar | Validação, conflito, inatividade e incerteza têm orientações específicas. | 49, 52 |
+| Formas de terminar, quem decide e quando | Concluído, cancelado ou falta; decisão humana e validação temporal na API. | 37, 75 |
+| API fora, lenta ou recusando | Capturas de rede, timeout e conflito real, com recuperação. | 50, 51, 52 |
+| Ações irreversíveis e proteção de clique | Revisão, confirmações e restrição de estados finais. | 32, 46, 75 |
+| Front e API em portas diferentes | Comunicação HTTP direta com origens CORS explícitas. | 54, 64 |
+| Regras protegidas na API | DTOs, contexto, transações e finalização revalidada. | 59, 68 |
+| Isolamento entre empresas | Filtros e relações compostas; contexto não é autenticação. | 58, 62 |
+| Verificar rotas e comportamento existente | Rotas documentadas e testes HTTP, MySQL e navegador com escopo declarado. | 60, 61, 79 |
+| Mensagens úteis para a recepção | Erros por campo e recuperação sem detalhes internos. | 20, 49 |
+
 ## Arquitetura e decisões
 
 - API NestJS e TypeScript com Prisma e MySQL; front-end em React, TypeScript e Vite.
@@ -15,7 +151,7 @@ A recepção web e a API estão integradas: seleção de empresa, painel, cadast
 - Agendamentos pendentes são resolvidos pela recepção como concluídos, cancelados ou faltas.
 - Pagamentos, estoque e integração automática com WhatsApp ficam fora da primeira entrega.
 
-O planejamento detalhado fica na pasta local docs/, ignorada pelo Git. As instruções necessárias para executar o produto permanecem neste README.
+O planejamento detalhado fica na pasta local docs/, ignorada pelo Git. A apresentação e os guias em docs/apresentacao/ são exceções explicitamente versionadas. As instruções de execução e as decisões de produto permanecem neste README.
 
 ## Requisitos
 

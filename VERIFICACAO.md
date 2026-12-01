@@ -48,7 +48,7 @@ O cabeçalho do celular cortava nomes longos de empresas com reticências. Agora
 
 Após as verificações, o banco de demonstração `barbearia_trabalho_demo` manteve 2 empresas, 6 clientes, 6 profissionais, 8 serviços, 12 atendimentos e 14 itens contratados. As situações permaneceram em 6 agendados, 2 concluídos, 2 cancelados e 2 faltas. O banco `barbearia_trabalho_test` ficou sem empresas ou atendimentos ao final da limpeza das suítes.
 
-O roteiro de apresentação e a pasta `docs/` são locais e ignorados pelo Git. Arquivos `.env`, credenciais, capturas e relatórios gerados também não entram no repositório.
+O roteiro `APRESENTACAO.md`, o planejamento e as capturas permanecem locais. O PowerPoint, o PDF da apresentação e os guias de fala PDF/HTML são exceções explicitamente versionadas em `docs/apresentacao/`. Arquivos `.env`, credenciais, capturas e relatórios de teste continuam ignorados.
 
 ## Evidências e CI
 
@@ -57,3 +57,17 @@ Na máquina de validação, os logs das verificações do clone ficam em `.tmp/p
 O workflow executa as verificações sem banco em push e pull request. O job MySQL é manual, com serviço MySQL 8.4 descartável: integração, ensaio real de recepção e duas execuções do seed. Publica o relatório e as capturas do ensaio no artefato `recepcao-mysql`, por sete dias. Os resultados desta página são locais; conferir separadamente a execução do commit publicado nas [execuções do GitHub Actions](https://github.com/JoaoPLS-1/trabalho-barbearia/actions/workflows/ci.yml).
 
 A validação cobre o fluxo acadêmico sem login. Autenticação, autorização de pessoas, pagamentos, estoque e integração WhatsApp não fazem parte desta entrega. O ensaio automatizado fornece uma base para a demonstração; o grupo ainda precisa ensaiar a apresentação oral.
+
+## Auditoria de produto da revisão do enunciado
+
+A revisão documental explicitou perfil e volume como hipóteses, rotina de manhã e tarde, meta de esforço, recuperação de unidade errada e alternativas descartadas. O README mapeia as 21 perguntas aos 95 slides revisados. João, Helena e Victor têm participação oral obrigatória; não se considera cumprida apenas por constarem no material.
+
+Além dos 237 testes da suíte versionada registrados acima, três cenários locais de auditoria foram executados nesta revisão:
+
+| Cenário | Resultado observado |
+| --- | --- |
+| Esforço e correção de unidade | Dez interações de tarefa para cliente existente com busca, dois serviços e data futura. Depois, cancelamento no Centro e nova reserva na Vila, com outros ids e vínculos da unidade correta. |
+| Horário ocupado após a consulta | Outra reserva foi gravada antes da confirmação; a interface recebeu HTTP 409 HORARIO_OCUPADO e manteve cliente e serviços selecionados. |
+| Rede e tempo limite | Rede bloqueada e resposta mantida pendente em contextos controlados; a interface apresentou mensagens de conexão e demora com recuperação. |
+
+Os cenários de gravação usaram API, Prisma e MySQL reais no banco exclusivo de testes; as falhas de rede foram controladas no navegador para capturar a interface. Esses ensaios temporários não alteram a contagem da suíte versionada de 237 testes. A medição conta preenchimentos, seleções e acionamentos a partir do formulário já aberto; exclui teclas, cliques internos de controles nativos, rolagem, escolha inicial da empresa e abertura do menu. Não houve cronometragem, teste de carga ou pesquisa com atendentes. A hipótese de 20–40 registros por unidade/dia não é capacidade comprovada.
