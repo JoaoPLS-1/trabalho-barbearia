@@ -111,36 +111,36 @@ Consultas e relações compostas restringem dados ao contexto da empresa. Escolh
 
 Back-end e front-end ficam no mesmo repositório; as instruções deste README permitem preparar banco, migrações, seed e processos. Os dados fictícios permitem iniciar sem cadastrar tudo manualmente. A apresentação completa e os guias estão em `docs/apresentacao/` nos arquivos explicitamente versionados; capturas, fontes temporárias e o planejamento local continuam ignorados.
 
-**João, Helena e Victor devem todos apresentar**, conforme o documento. João conduz o problema, as decisões e a arquitetura; Helena conduz cadastros, experiência e situações de erro; Victor conduz reserva, desfechos, histórico e evidências. Todos devem entender a jornada completa. A divisão organiza a fala, não atribui autoria exclusiva de módulos. Funcionalidades adicionais devem ser justificadas pelo problema que resolvem: recuperação por chave evita duplicidade, histórico preserva o combinado e suporte a fuso mantém os horários da unidade coerentes.
+**João, Helena e Victor devem todos apresentar**, conforme o documento. No roteiro de 10 minutos, João conduz produto, contexto e arquitetura (3min25s); Helena conduz operação, reserva e erros (2min50s); Victor conduz funções e evidências (3min05s). Todos devem entender a jornada completa. A divisão organiza a fala, não atribui autoria exclusiva de módulos. Funcionalidades adicionais devem ser justificadas pelo problema que resolvem: recuperação por chave evita duplicidade, histórico preserva o combinado e suporte a fuso mantém os horários da unidade coerentes.
 
 
 ### Matriz de cobertura das perguntas do documento
 
-A apresentação revisada tem **95 slides**, com notas de fala. A tabela liga as 21 perguntas de produto e revisão da API às respostas do grupo. É um índice de cobertura do conteúdo, não uma certificação de usabilidade ou desempenho. A participação obrigatória dos três integrantes depende da apresentação oral.
+A apresentação de 10 minutos tem **20 slides**, com notas de fala: **9min20s de roteiro e 40s de margem**. Os tempos são planejados; o grupo deve ensaiar com cronômetro. A tabela liga as 21 perguntas de produto e revisão da API às respostas do grupo. É um índice de cobertura do conteúdo, não uma certificação de usabilidade ou desempenho. A participação obrigatória dos três integrantes depende da apresentação oral.
 
 | Pergunta do enunciado | Resposta adotada | Slides revisados |
 | --- | --- | --- |
-| Perfil, volume diário e dificuldades | Hipótese de recepção e de 20–40 registros, sem pesquisa ou carga medida. | 3 |
-| Uso enquanto o cliente espera no telefone | Poucos campos, cadastro rápido, disponibilidade, revisão e preservação do pedido. | 4 |
-| Empresa visível e recuperação da escolha errada | Contexto visível e ações específicas antes, durante e depois da gravação. | 12, 13 |
-| O que conferir de manhã e à tarde | Mesma tela; pendências e organização de manhã; atrasos e desfechos durante o dia. | 16 |
-| Significado e tratamento de pendência | AGENDADO exige desfecho humano; estados finais têm regras. | 37, 40 |
-| Urgência no dashboard | Atrasados destacados e antes dos demais, com indicadores globais. | 14, 15 |
-| Encontrar cliente com informação parcial | Busca por parte do nome ou telefone, com paginação. | 18 |
-| Quando e onde cadastrar cliente novo | Cadastro na área de clientes ou dentro da reserva. | 29 |
-| Profissional que saiu e tem histórico | Desativação, preservação e aviso de pendências. | 22, 23 |
-| Mudança de preço e agendamentos antigos | Dados contratados copiados e preservados. | 25, 43 |
-| Passos aceitáveis para marcar | Seis etapas; cenário observado de dez interações de tarefa com escopo explícito. | 34, 35 |
-| Consultar horário antes de oferecer | Disponibilidade soma duração e revalida expediente e ocupação. | 27 |
-| O que pode dar errado ao marcar | Validação, conflito, inatividade e incerteza têm orientações específicas. | 49, 52 |
-| Formas de terminar, quem decide e quando | Concluído, cancelado ou falta; decisão humana e validação temporal na API. | 37, 75 |
-| API fora, lenta ou recusando | Capturas de rede, timeout e conflito real, com recuperação. | 50, 51, 52 |
-| Ações irreversíveis e proteção de clique | Revisão, confirmações e restrição de estados finais. | 32, 46, 75 |
-| Front e API em portas diferentes | Comunicação HTTP direta com origens CORS explícitas. | 54, 64 |
-| Regras protegidas na API | DTOs, contexto, transações e finalização revalidada. | 59, 68 |
-| Isolamento entre empresas | Filtros e relações compostas; contexto não é autenticação. | 58, 62 |
-| Verificar rotas e comportamento existente | Rotas documentadas e testes HTTP, MySQL e navegador com escopo declarado. | 60, 61, 79 |
-| Mensagens úteis para a recepção | Erros por campo e recuperação sem detalhes internos. | 20, 49 |
+| Perfil, volume diário e dificuldades | Hipótese de recepção e de 20–40 registros, sem pesquisa ou carga medida. | 2 |
+| Uso enquanto o cliente espera no telefone | Poucos campos, cadastro rápido, disponibilidade, revisão e preservação do pedido. | 2, 5, 7 |
+| Empresa visível e recuperação da escolha errada | Contexto visível e ações específicas antes, durante e depois da gravação. | 3, 11 |
+| O que conferir de manhã e à tarde | Mesma tela; pendências e organização de manhã; atrasos e desfechos durante o dia. | 4 |
+| Significado e tratamento de pendência | AGENDADO exige desfecho humano; estados finais têm regras. | 4, 9, 17 |
+| Urgência no dashboard | Atrasados destacados e antes dos demais, com indicadores globais. | 4 |
+| Encontrar cliente com informação parcial | Busca por parte do nome ou telefone, com paginação. | 5, 7 |
+| Quando e onde cadastrar cliente novo | Cadastro na área de clientes ou dentro da reserva. | 5, 7 |
+| Profissional que saiu e tem histórico | Desativação, preservação e aviso de pendências. | 5 |
+| Mudança de preço e agendamentos antigos | Dados contratados copiados e preservados. | 6, 15 |
+| Passos aceitáveis para marcar | Seis etapas; cenário observado de dez interações de tarefa com escopo explícito. | 7 |
+| Consultar horário antes de oferecer | Disponibilidade soma duração e revalida expediente e ocupação. | 8, 14 |
+| O que pode dar errado ao marcar | Validação, conflito, inatividade e incerteza têm orientações específicas. | 10, 16 |
+| Formas de terminar, quem decide e quando | Concluído, cancelado ou falta; decisão humana e validação temporal na API. | 9, 17 |
+| API fora, lenta ou recusando | Capturas de rede, timeout e conflito real, com recuperação. | 10, 16 |
+| Ações irreversíveis e proteção de clique | Revisão, confirmações e restrição de estados finais. | 9, 10, 17 |
+| Front e API em portas diferentes | Comunicação HTTP direta com origens CORS explícitas. | 12 |
+| Regras protegidas na API | DTOs, contexto, transações e finalização revalidada. | 13, 14, 15, 16, 17 |
+| Isolamento entre empresas | Filtros e relações compostas; contexto não é autenticação. | 11, 13 |
+| Verificar rotas e comportamento existente | Rotas documentadas e testes HTTP, MySQL e navegador com escopo declarado. | 12, 18, 20 |
+| Mensagens úteis para a recepção | Erros por campo e recuperação sem detalhes internos. | 10 |
 
 ## Arquitetura e decisões
 

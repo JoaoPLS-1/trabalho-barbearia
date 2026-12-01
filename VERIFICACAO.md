@@ -60,7 +60,7 @@ A validação cobre o fluxo acadêmico sem login. Autenticação, autorização 
 
 ## Auditoria de produto da revisão do enunciado
 
-A revisão documental explicitou perfil e volume como hipóteses, rotina de manhã e tarde, meta de esforço, recuperação de unidade errada e alternativas descartadas. O README mapeia as 21 perguntas aos 95 slides revisados. João, Helena e Victor têm participação oral obrigatória; não se considera cumprida apenas por constarem no material.
+A revisão documental explicitou perfil e volume como hipóteses, rotina de manhã e tarde, meta de esforço, recuperação de unidade errada e alternativas descartadas. O README mapeia as 21 perguntas aos 20 slides da apresentação de 10 minutos. João, Helena e Victor têm participação oral obrigatória; não se considera cumprida apenas por constarem no material.
 
 Além dos 237 testes da suíte versionada registrados acima, três cenários locais de auditoria foram executados nesta revisão:
 
@@ -71,3 +71,9 @@ Além dos 237 testes da suíte versionada registrados acima, três cenários loc
 | Rede e tempo limite | Rede bloqueada e resposta mantida pendente em contextos controlados; a interface apresentou mensagens de conexão e demora com recuperação. |
 
 Os cenários de gravação usaram API, Prisma e MySQL reais no banco exclusivo de testes; as falhas de rede foram controladas no navegador para capturar a interface. Esses ensaios temporários não alteram a contagem da suíte versionada de 237 testes. A medição conta preenchimentos, seleções e acionamentos a partir do formulário já aberto; exclui teclas, cliques internos de controles nativos, rolagem, escolha inicial da empresa e abertura do menu. Não houve cronometragem, teste de carga ou pesquisa com atendentes. A hipótese de 20–40 registros por unidade/dia não é capacidade comprovada.
+
+## Versão compacta para apresentação de 10 minutos
+
+O PowerPoint e o PDF foram condensados para **20 slides**, com capturas principais, decisões de produto e trechos de `validaCliente`, `create`, `saveOperation` e `atualizarStatus`. O roteiro planeja 9min20s de fala e 40s de margem: João 3min25s, Helena 2min50s e Victor 3min05s. Os tempos não foram cronometrados com os integrantes; o ensaio oral continua necessário. As notas distinguem a fala principal dos complementos para perguntas.
+
+O guia HTML/PDF e a numeração da matriz de 21 perguntas no README acompanham a versão compacta. As respostas completas e os limites permanecem no README; a compactação não altera regras do sistema nem acrescenta resultados de testes. Os quatro pontos fixos, cadastros, reserva, desfechos, erros, recuperação de empresa, regras na API e alternativas descartadas são tratados nos slides e nas falas.
