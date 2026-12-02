@@ -199,7 +199,9 @@ const module = await Test.createTestingModule({ imports: [AppModule] })
   .useValue(prisma)
   .compile();
 const app = module.createNestApplication({ logger: false });
-configureApp(app, ['http://127.0.0.1:5173']);
+configureApp(app, [
+  process.env.PLAYWRIGHT_TEST_ORIGIN ?? 'http://127.0.0.1:5173',
+]);
 await app.listen(43117, '127.0.0.1');
 for (const signal of ['SIGTERM', 'SIGINT'])
   process.on(signal, () => {

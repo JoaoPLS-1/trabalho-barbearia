@@ -12,7 +12,8 @@ async function setup(
   let item = { ...agendamento },
     count = 0;
   const headers = {
-    'access-control-allow-origin': 'http://127.0.0.1:5173',
+    'access-control-allow-origin':
+      'http://127.0.0.1:' + (process.env.PLAYWRIGHT_PORT ?? '5173'),
     'access-control-allow-headers': 'content-type,x-empresa-id',
     'access-control-allow-methods': 'GET,PATCH,OPTIONS',
   };

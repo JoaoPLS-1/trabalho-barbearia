@@ -232,7 +232,10 @@ test('cadastros: lista vazia, filtros, paginação e erro de leitura recuperáve
     if (fail)
       await route.fulfill({
         status: 503,
-        headers: { 'access-control-allow-origin': 'http://127.0.0.1:5173' },
+        headers: {
+          'access-control-allow-origin':
+            'http://127.0.0.1:' + (process.env.PLAYWRIGHT_PORT ?? '5173'),
+        },
         contentType: 'application/json',
         body: JSON.stringify({ message: 'Falha temporária' }),
       });

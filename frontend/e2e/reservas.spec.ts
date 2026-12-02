@@ -164,7 +164,10 @@ test('conflito: preserva cliente e serviços, atualiza horários e exige outra s
       return route.continue({ url: 'http://127.0.0.1:43117/agendamentos' });
     await route.fulfill({
       status: 409,
-      headers: { 'access-control-allow-origin': 'http://127.0.0.1:5173' },
+      headers: {
+        'access-control-allow-origin':
+          'http://127.0.0.1:' + (process.env.PLAYWRIGHT_PORT ?? '5173'),
+      },
       contentType: 'application/json',
       body: JSON.stringify({
         code: 'HORARIO_OCUPADO',
@@ -318,7 +321,10 @@ test('confirmação divergente: consulta de outro pedido não confirma a reserva
       );
       const item = await response.json();
       await route.fulfill({
-        headers: { 'access-control-allow-origin': 'http://127.0.0.1:5173' },
+        headers: {
+          'access-control-allow-origin':
+            'http://127.0.0.1:' + (process.env.PLAYWRIGHT_PORT ?? '5173'),
+        },
         contentType: 'application/json',
         body: JSON.stringify({
           ...item,

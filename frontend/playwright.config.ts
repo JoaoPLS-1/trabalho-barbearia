@@ -7,6 +7,11 @@ const vite = resolve(
   dirname(require.resolve('vite/package.json')),
   'bin/vite.js',
 );
+const webPort = Number(process.env.PLAYWRIGHT_PORT ?? 5173);
+if (!Number.isInteger(webPort) || webPort < 1 || webPort > 65535) {
+  throw new Error('PLAYWRIGHT_PORT deve ser uma porta entre 1 e 65535.');
+}
+const webOrigin = 'http://127.0.0.1:' + webPort;
 export default defineConfig({
   testDir: './e2e',
   timeout: 30000,
@@ -17,22 +22,22 @@ export default defineConfig({
   outputDir: './test-results',
   use: {
     ...devices['Desktop Chrome'],
-    baseURL: 'http://127.0.0.1:5173',
+    baseURL: webOrigin,
     channel: process.env.PLAYWRIGHT_CHANNEL || undefined,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
   webServer: [
     {
-      command: `"${process.execPath}" "${vite}" --host 127.0.0.1 --port 5173 --strictPort`,
-      url: 'http://127.0.0.1:5173',
+      command: `"${process.execPath}" "${vite}" --host 127.0.0.1 --port ${webPort} --strictPort`,
+      url: webOrigin,
       reuseExistingServer: !process.env.CI,
     },
     {
       command: `"${process.execPath}" e2e/api-fixture.mjs`,
       url: 'http://127.0.0.1:43117',
       reuseExistingServer: false,
-      env: { NODE_ENV: 'test' },
+      env: { NODE_ENV: 'test', PLAYWRIGHT_TEST_ORIGIN: webOrigin },
     },
   ],
 });

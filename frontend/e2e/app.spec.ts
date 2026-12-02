@@ -3,7 +3,8 @@ import { resolve } from 'node:path';
 import { empresas, agendamento, painel } from '../test/fixtures';
 
 const cors = {
-  'access-control-allow-origin': 'http://127.0.0.1:5173',
+  'access-control-allow-origin':
+    'http://127.0.0.1:' + (process.env.PLAYWRIGHT_PORT ?? '5173'),
   'access-control-allow-headers': 'content-type,x-empresa-id',
   'access-control-allow-methods': 'GET,OPTIONS',
 };
