@@ -1,5 +1,7 @@
 ﻿# Verificação de entrega da barbearia
 
+**Atualização de 01/12/2026:** 294 testes passaram na revisão atual, incluindo 84 integrações MySQL. O inventário das 27 rotas e a conformidade com o enunciado estão na seção final. As contagens de 237 e 27 nas seções anteriores registram as execuções históricas.
+
 Em 30/11/2026, a candidata da parte 9 passou nas verificações locais abaixo: 237 testes, builds, tipagem e lint. A validação usa Windows, Node 22.22.3, MySQL 8.4.0 e o Chromium instalado pelo Playwright. Os comandos de instalação e configuração estão no [README](README.md).
 
 ## Resultados reproduzíveis
@@ -74,6 +76,87 @@ Os cenários de gravação usaram API, Prisma e MySQL reais no banco exclusivo d
 
 ## Versão compacta para apresentação de 10 minutos
 
-O PowerPoint e o PDF foram condensados para **20 slides**, com capturas principais, decisões de produto e trechos de `validaCliente`, `create`, `saveOperation` e `atualizarStatus`. O roteiro planeja 9min20s de fala e 40s de margem: João 3min25s, Helena 2min50s e Victor 3min05s. Os tempos não foram cronometrados com os integrantes; o ensaio oral continua necessário. As notas distinguem a fala principal dos complementos para perguntas.
+O PowerPoint e o PDF foram condensados para **20 slides**, com capturas principais, decisões de produto e trechos de `validaCliente`, `create`, `saveOperation` e `atualizarStatus`. O roteiro planeja 9min20s de fala e 40s de margem: João 3min25s, Helena 2min50s e Victor 3min05s. Os tempos são estimativas para organizar a divisão da exposição. As notas distinguem a fala principal dos complementos para perguntas.
 
 O guia HTML/PDF e a numeração da matriz de 21 perguntas no README acompanham a versão compacta. As respostas completas e os limites permanecem no README; a compactação não altera regras do sistema nem acrescenta resultados de testes. Os quatro pontos fixos, cadastros, reserva, desfechos, erros, recuperação de empresa, regras na API e alternativas descartadas são tratados nos slides e nas falas.
+
+
+## Revisão de conformidade com o enunciado — 01/12/2026
+
+O documento foi conferido diretamente com a implementação e com os 20 slides. As perguntas abertas pedem decisões justificadas; não impõem módulos de caixa, estoque, login ou integração automática com WhatsApp. Não foi identificada funcionalidade obrigatória ausente nesta revisão. A lacuna encontrada era de evidência técnica: faltava verificar explicitamente o CRUD completo de empresas e parte das rotas de cadastro com persistência real. Foram acrescentados 57 testes: 48 de empresas e nove cenários parametrizados de clientes, profissionais e serviços.
+
+### Requisitos fixos e entregáveis
+
+| Exigência | Implementação ou evidência | Apresentação |
+| --- | --- | --- |
+| Escolher empresa na entrada; operação sem login | Escolha obrigatória e contexto de empresa; testes de entrada e troca em frontend/e2e/app.spec.ts | Slides 1, 3 e 11 |
+| Dashboard inicial com agendamentos não finalizados | Painel de AGENDADOS, atrasos e ações de desfecho; test/agenda.e2e-spec.ts | Slides 4 e 9 |
+| Menu lateral com submenus Cliente, Profissional, Serviço e Agendamento | Navegação da recepção, cadastros, agenda e histórico; testes no navegador | Slides 3, 5 e 8 |
+| Alterar empresa no final do menu e voltar à escolha | Troca cancela consultas e limpa contexto, com proteção de rascunho e operação incerta | Slides 3 e 11 |
+| Back-end e front-end executáveis pelo README | Instalação, ambiente, migrações, seed, comandos de execução e verificações no README | Slides 12 e 20 |
+| Respostas às perguntas e alternativas descartadas | Matriz das 21 perguntas e decisões explicadas no README | Slides 2–19 e suas notas |
+| Dados de exemplo | Seed de duas empresas com clientes, profissionais, serviços e reservas fictícios; test/seed.integration-spec.ts | Slides 6 e 20 |
+| Todos os integrantes apresentam | Roteiro distribui conteúdo entre João, Helena e Victor; a participação efetiva ocorre na apresentação do grupo | Slides e guias identificam o responsável |
+| Explicar código, organização e decisões | Recortes de funções reais, arquitetura e justificativas; commits mantêm a evolução do trabalho | Slides 12–19 |
+
+### Inventário de rotas verificadas
+
+As seis classes controller declaram **27 combinações de método e caminho**. A tabela vincula cada uma a testes executáveis; não significa cobertura de todas as combinações de dados ou de todos os ramos. OPTIONS/CORS e rotas inexistentes são verificações adicionais, fora dessa contagem.
+
+| Método e caminho | Evidência principal |
+| --- | --- |
+| GET / | test/app.e2e-spec.ts |
+| POST /empresas | test/empresas.integration-spec.ts |
+| GET /empresas | test/empresas.integration-spec.ts |
+| GET /empresas/:id | test/empresas.integration-spec.ts |
+| PATCH /empresas/:id | test/empresas.integration-spec.ts |
+| POST /clientes | test/cadastros-rotas.integration-spec.ts |
+| GET /clientes | test/cadastros-rotas.integration-spec.ts |
+| GET /clientes/:id | test/cadastros-rotas.integration-spec.ts |
+| PATCH /clientes/:id | test/cadastros-rotas.integration-spec.ts |
+| DELETE /clientes/:id | test/cadastros-rotas.integration-spec.ts |
+| POST /profissionais | test/cadastros-rotas.integration-spec.ts |
+| GET /profissionais | test/cadastros-rotas.integration-spec.ts |
+| GET /profissionais/:id | test/cadastros-rotas.integration-spec.ts |
+| PATCH /profissionais/:id | test/cadastros-rotas.integration-spec.ts |
+| DELETE /profissionais/:id | test/cadastros-rotas.integration-spec.ts |
+| POST /servicos | test/cadastros-rotas.integration-spec.ts |
+| GET /servicos | test/cadastros-rotas.integration-spec.ts |
+| GET /servicos/:id | test/cadastros-rotas.integration-spec.ts |
+| PATCH /servicos/:id | test/cadastros-rotas.integration-spec.ts |
+| DELETE /servicos/:id | test/cadastros-rotas.integration-spec.ts |
+| POST /agendamentos | test/agenda.e2e-spec.ts; test/agenda.integration-spec.ts |
+| GET /agendamentos | test/agenda.e2e-spec.ts |
+| GET /agendamentos/pendentes | test/agenda.e2e-spec.ts |
+| GET /agendamentos/disponibilidade | test/agenda.e2e-spec.ts |
+| GET /agendamentos/operacoes/:chave | test/agenda.e2e-spec.ts |
+| GET /agendamentos/:id | test/agenda.e2e-spec.ts |
+| PATCH /agendamentos/:id/status | test/agenda.e2e-spec.ts; test/agenda.integration-spec.ts |
+
+Os testes de empresas usam NestJS, Prisma e MySQL reais: criação, normalização, valores padrão, unicidade concorrente, filtros, consulta, edição e recusas por dados inválidos. Os de cadastro exercitam os cinco métodos de cada recurso, isolamento entre empresas e bloqueio de empresa inativa. Cada execução cria identificadores próprios e limpa somente seus registros no banco de testes. As proteções de histórico e as regras de reserva continuam nas suítes de contexto e agenda. As mensagens e os contratos HTTP também são verificados pelas suítes isoladas; estas não comprovam locks de banco.
+
+### Validação de uso informada pelo grupo
+
+O grupo confirmou que uma pessoa externa ao desenvolvimento concluiu todas as tarefas sem orientação: escolher Centro, buscar Rafael por parte do nome, cadastrar cliente fictício e reservar corte + barba, cancelar e consultar histórico, mudar para Vila e verificar o isolamento. Tempo total informado: dois minutos. É um relato fornecido pelo grupo, sem observação direta do assistente; não representa pesquisa formal, teste de carga nem garantia para qualquer usuário.
+
+### Coerência dos materiais
+
+PowerPoint, PDF e guias foram atualizados juntos, mantendo os 20 slides e as 21 perguntas mapeadas no README. O slide 18 apresenta a ampliação dos testes e a verificação das 27 rotas. Os trechos de código continuam identificados como recortes, e os limites do produto estão explícitos: hipótese de volume, operação sem autenticação por exigência do trabalho, ausência de módulo financeiro e preservação de estados finais.
+
+
+### Resultado técnico desta revisão
+
+| Verificação | Resultado local |
+| --- | --- |
+| Unitários da API | 80 passaram |
+| HTTP isolado | 72 passaram |
+| Unitários do front | 23 passaram |
+| Navegador isolado | 33 passaram, em porta alternativa 5175 |
+| Integração MySQL | 84 passaram, em cinco arquivos |
+| Navegador com API e MySQL reais | Dois passaram |
+| Total | **294 testes passaram** |
+| Tipagem, builds e lint | Passaram para API e front; ajustes de testes também conferidos |
+| Materiais | 20 slides, 20 notas e PDF de 20 páginas; guia PDF de seis páginas |
+| Legibilidade estrutural | PowerPoint abriu e exportou os slides; nenhuma caixa com texto excedendo seus limites detectada |
+
+O navegador isolado permite configurar PLAYWRIGHT_PORT para manter a aplicação demonstrativa aberta. As origens dos cenários acompanham essa porta; a configuração de produção não foi alterada. As suítes MySQL foram executadas sequencialmente no banco exclusivo de testes. A CI 46531356688 permanece como evidência da base anterior, com 27 integrações; os resultados da ampliação para 84 registrados aqui são locais. A revisão não exige teste cronometrado como condição de conformidade, pois esse não é um requisito fixo do documento.

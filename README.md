@@ -39,7 +39,7 @@ No ensaio desta revisão, o caminho com busca por nome e API/MySQL reais confirm
 | Confirmar a reserva | 1 |
 | **Total observado nesse cenário** | **10** |
 
-Cada preenchimento, seleção ou acionamento de um controle conta como uma interação de tarefa. Não contamos teclas individuais, cliques internos do calendário ou do seletor nativo, rolagem, entrada na empresa ou abertura do menu. Portanto, **não é uma contagem de cliques físicos nem uma medição de tempo**. Busca em outras páginas, cadastro novo, correção de dados e conflitos exigem interações adicionais. A meta é uma decisão do grupo e ainda não foi validada por pesquisa ou ensaio com atendentes reais.
+Cada preenchimento, seleção ou acionamento de um controle conta como uma interação de tarefa. Não contamos teclas individuais, cliques internos do calendário ou do seletor nativo, rolagem, entrada na empresa ou abertura do menu. Portanto, **não é uma contagem de cliques físicos nem uma medição de tempo**. Busca em outras páginas, cadastro novo, correção de dados e conflitos exigem interações adicionais. A meta é uma decisão do grupo, sem pesquisa com atendentes profissionais. Em teste de uso relatado pelo grupo, uma pessoa externa ao desenvolvimento concluiu as tarefas propostas sem ajuda em dois minutos; isso não mede capacidade de carga nem valida todos os perfis de usuário.
 
 ### Qual empresa está em operação e como corrigir uma escolha errada
 
@@ -116,7 +116,7 @@ Back-end e front-end ficam no mesmo repositório; as instruções deste README p
 
 ### Matriz de cobertura das perguntas do documento
 
-A apresentação de 10 minutos tem **20 slides**, com notas de fala: **9min20s de roteiro e 40s de margem**. Os tempos são planejados; o grupo deve ensaiar com cronômetro. A tabela liga as 21 perguntas de produto e revisão da API às respostas do grupo. É um índice de cobertura do conteúdo, não uma certificação de usabilidade ou desempenho. A participação obrigatória dos três integrantes depende da apresentação oral.
+A apresentação de 10 minutos tem **20 slides**, com notas de fala: **9min20s de roteiro e 40s de margem**. Os tempos são estimativas para organizar a exposição. A tabela liga as 21 perguntas de produto e revisão da API às respostas do grupo. É um índice de cobertura do conteúdo, não uma certificação de usabilidade ou desempenho. A participação obrigatória dos três integrantes depende da apresentação oral.
 
 | Pergunta do enunciado | Resposta adotada | Slides revisados |
 | --- | --- | --- |
@@ -218,7 +218,7 @@ A suíte unitária cobre configuração, proteção do banco de testes e exclus�
 
 O runner valida o destino, aplica as migrações existentes e executa os testes HTTP com MySQL real. Não há fallback para o banco de desenvolvimento, reset automático, truncate ou limpeza global. A suíte cria seus dados e remove apenas seus próprios registros.
 
-Os 27 testes de integração foram executados com sucesso no MySQL 8.4.0 local, em barbearia_trabalho_test. A seção Verificação local com MySQL registra as evidências.
+Os 84 testes de integração foram executados com sucesso no MySQL 8.4.0 local, em barbearia_trabalho_test. A seção Verificação local com MySQL registra as evidências.
 
 ## Cadastros da API
 
@@ -367,7 +367,7 @@ Cada pedido de reserva usa uma chave UUID enviada em Idempotency-Key. Antes do e
 
 Nos detalhes do atendimento, concluir ou marcar falta só fica disponível a partir do início previsto. Cancelar pode ocorrer antes e mantém o histórico. Todas as ações exigem confirmação, e a API revalida o estado. Resposta incerta de finalização exige consultar a situação antes de repetir a mesma ação; as demais ações ficam bloqueadas até resolver a consulta. Uma atualização confirmada invalida as consultas da empresa para atualizar painel, agenda e histórico.
 
-Os testes de navegador cobrem a reserva e o cancelamento contra NestJS com persistência isolada, conflitos controlados, perda de resposta antes e depois da gravação, recuperação após recarregar, chave e corpo reutilizados, cadastro rápido, conclusão, falta e tela de celular. Eles não comprovam transações MySQL; essa verificação foi feita pela suíte separada de 27 testes com banco real.
+Os testes de navegador cobrem a reserva e o cancelamento contra NestJS com persistência isolada, conflitos controlados, perda de resposta antes e depois da gravação, recuperação após recarregar, chave e corpo reutilizados, cadastro rápido, conclusão, falta e tela de celular. Eles não comprovam transações MySQL; essa verificação foi feita pela suíte separada de 84 testes com banco real.
 
 ## Dados de demonstração
 
@@ -457,6 +457,6 @@ Os dois cenários cobrem cadastro rápido, reserva com vários serviços, conclu
 - Erro de conexão: verificar serviço MySQL, banco existente e permissões do usuário indicado no `.env`. Senhas com caracteres reservados devem estar codificadas na URL.
 - Erro de versão das ferramentas: conferir `node --version` e usar `.nvmrc`; instalar com `npm ci` na raiz.
 - Falha de comunicação entre front e API: conferir porta 3000, `VITE_API_URL` e `CORS_ORIGINS`; reiniciar os processos após alterar os arquivos de ambiente.
-- Porta ocupada nos testes: encerrar a instância anterior antes de repetir. O ensaio MySQL usa portas diferentes da suíte de navegador sem SQL.
+- Porta ocupada nos testes: para manter a aplicação aberta, definir `PLAYWRIGHT_PORT=5175` no ambiente ao executar `npm run test:web:e2e`. Essa opção muda a porta do front e as origens dos cenários isolados. O ensaio MySQL continua usando suas portas próprias (5174 e 43118).
 
 O sistema não possui autenticação por requisito do trabalho. O header de empresa controla o contexto e os vínculos, mas não identifica nem autoriza uma pessoa; uso público exige uma camada de autenticação e autorização.
