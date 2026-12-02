@@ -109,7 +109,7 @@ Consultas e relações compostas restringem dados ao contexto da empresa. Escolh
 
 ### Entrega e participação obrigatória
 
-Back-end e front-end ficam no mesmo repositório; as instruções deste README permitem preparar banco, migrações, seed e processos. Os dados fictícios permitem iniciar sem cadastrar tudo manualmente. A apresentação completa e os guias estão em `docs/apresentacao/` nos arquivos explicitamente versionados; capturas, fontes temporárias e o planejamento local continuam ignorados.
+Back-end e front-end ficam no mesmo repositório; as instruções deste README permitem preparar banco, migrações, seed e processos. Os dados fictícios permitem iniciar sem cadastrar tudo manualmente. A apresentação completa e os guias são mantidos localmente em `docs/apresentacao/`. Toda a pasta `docs/`, incluindo os materiais de apresentação, é ignorada pelo Git.
 
 **João, Helena e Victor devem todos apresentar**, conforme o documento. No roteiro de 10 minutos, João conduz produto, contexto e arquitetura (3min25s); Helena conduz operação, reserva e erros (2min50s); Victor conduz funções e evidências (3min05s). Todos devem entender a jornada completa. A divisão organiza a fala, não atribui autoria exclusiva de módulos. Funcionalidades adicionais devem ser justificadas pelo problema que resolvem: recuperação por chave evita duplicidade, histórico preserva o combinado e suporte a fuso mantém os horários da unidade coerentes.
 
@@ -151,7 +151,7 @@ A apresentação de 10 minutos tem **20 slides**, com notas de fala: **9min20s d
 - Agendamentos pendentes são resolvidos pela recepção como concluídos, cancelados ou faltas.
 - Pagamentos, estoque e integração automática com WhatsApp ficam fora da primeira entrega.
 
-O planejamento detalhado fica na pasta local docs/, ignorada pelo Git. A apresentação e os guias em docs/apresentacao/ são exceções explicitamente versionadas. As instruções de execução e as decisões de produto permanecem neste README.
+O planejamento detalhado, a apresentação e os guias ficam na pasta local docs/, inteiramente ignorada pelo Git. As instruções de execução e as decisões de produto permanecem neste README.
 
 ## Requisitos
 

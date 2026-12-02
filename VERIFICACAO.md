@@ -50,7 +50,7 @@ O cabeçalho do celular cortava nomes longos de empresas com reticências. Agora
 
 Após as verificações, o banco de demonstração `barbearia_trabalho_demo` manteve 2 empresas, 6 clientes, 6 profissionais, 8 serviços, 12 atendimentos e 14 itens contratados. As situações permaneceram em 6 agendados, 2 concluídos, 2 cancelados e 2 faltas. O banco `barbearia_trabalho_test` ficou sem empresas ou atendimentos ao final da limpeza das suítes.
 
-O roteiro `APRESENTACAO.md`, o planejamento e as capturas permanecem locais. O PowerPoint, o PDF da apresentação e os guias de fala PDF/HTML são exceções explicitamente versionadas em `docs/apresentacao/`. Arquivos `.env`, credenciais, capturas e relatórios de teste continuam ignorados.
+O roteiro `APRESENTACAO.md`, o planejamento e as capturas permanecem locais. Toda a pasta `docs/`, incluindo PowerPoint, PDF e guias de fala em `docs/apresentacao/`, permanece somente no ambiente local e é ignorada pelo Git. Arquivos `.env`, credenciais, capturas e relatórios de teste continuam ignorados.
 
 ## Evidências e CI
 
