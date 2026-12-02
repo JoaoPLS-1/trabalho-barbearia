@@ -1,6 +1,6 @@
 ﻿# Verificação de entrega da barbearia
 
-**Atualização de 01/12/2026:** 294 testes passaram na revisão atual, incluindo 84 integrações MySQL. O inventário das 27 rotas e a conformidade com o enunciado estão na seção final. As contagens de 237 e 27 nas seções anteriores registram as execuções históricas.
+**Atualização de 02/12/2026:** 317 testes passaram após a regra de prazo de cancelamento e os modais de finalização, incluindo 86 integrações MySQL. O inventário das 27 rotas permanece válido. As contagens anteriores registram as execuções históricas; os resultados da mudança atual estão na seção final.
 
 Em 30/11/2026, a candidata da parte 9 passou nas verificações locais abaixo: 237 testes, builds, tipagem e lint. A validação usa Windows, Node 22.22.3, MySQL 8.4.0 e o Chromium instalado pelo Playwright. Os comandos de instalação e configuração estão no [README](README.md).
 
@@ -160,3 +160,25 @@ PowerPoint, PDF e guias foram atualizados juntos, mantendo os 20 slides e as 21 
 | Legibilidade estrutural | PowerPoint abriu e exportou os slides; nenhuma caixa com texto excedendo seus limites detectada |
 
 O navegador isolado permite configurar PLAYWRIGHT_PORT para manter a aplicação demonstrativa aberta. As origens dos cenários acompanham essa porta; a configuração de produção não foi alterada. As suítes MySQL foram executadas sequencialmente no banco exclusivo de testes. A CI 46531356688 permanece como evidência da base anterior, com 27 integrações; os resultados da ampliação para 84 registrados aqui são locais. A revisão não exige teste cronometrado como condição de conformidade, pois esse não é um requisito fixo do documento.
+
+
+## Prazo de cancelamento e modais — 02/12/2026
+
+Cancelar é permitido até o instante final do agendamento, inclusive. Após esse instante, um atendimento ainda AGENDADO só pode ser concluído ou marcado como falta. A API verifica o relógio do servidor dentro da transação, após obter os locks necessários, e responde 409 PRAZO_CANCELAMENTO_ENCERRADO com orientação ao atendente, sem gravar o cancelamento. O limite usa o instante completo, incluindo data e fuso, e não apenas o dia ou o horário textual. Conclusão e falta continuam disponíveis a partir do início previsto.
+
+Painel, agenda, histórico geral e histórico do cliente compartilham a mesma implementação. O botão de cancelamento fica indisponível com aria-disabled e estilo correspondente; permanece focável para explicar o motivo por clique ou teclado, sem enviar uma alteração. O motivo também aparece nos detalhes. Se o prazo vence enquanto a confirmação está aberta, o envio fica bloqueado e a mensagem é exibida. A ação também revalida o relógio ao selecionar ou confirmar, sem depender apenas da atualização periódica.
+
+As três ações abrem modal de confirmação, identificando cliente, empresa, profissional e intervalo e avisando sobre a irreversibilidade. Voltar, fechar ou pressionar Escape antes do envio não altera o registro. Durante uma gravação ou resposta incerta, as proteções de navegação e recuperação permanecem. Consultar um cancelamento já efetivado continua possível após o prazo; repetir no servidor o mesmo estado final é idempotente e não representa um novo cancelamento.
+
+| Camada | Resultado local |
+| --- | --- |
+| Unitários API | 87 passaram |
+| HTTP isolado | 78 passaram |
+| Unitários front | 23 passaram |
+| Navegador isolado | 41 passaram |
+| Integração MySQL | 86 passaram |
+| Navegador com API e MySQL reais | Dois passaram |
+| Total | **317 passaram** |
+| Tipagem, lint e builds | API e front passaram |
+
+Casos novos verificam cancelamento antes, no instante e após o fim; mudança de dia e instante com offset; manutenção de AGENDADO quando a API recusa; conclusão e falta após o prazo; recuperação de cancelamento já confirmado; os três modais sem envio antes da confirmação; o bloqueio nas quatro telas; vencimento com modal aberto; recusa da API quando o relógio do navegador diverge; e resposta de cancelamento perdida e consultada após o prazo. Os testes MySQL usam somente o banco exclusivo de testes.

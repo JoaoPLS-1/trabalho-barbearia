@@ -49,7 +49,7 @@ O nome da empresa aparece no cabeçalho e no menu; no celular, o cabeçalho perm
 | --- | --- |
 | Antes de enviar a reserva | Alterar empresa, confirmar o descarte se houver dados não salvos, escolher a unidade correta e preencher o pedido nesse contexto. O rascunho não é transferido entre empresas. |
 | Envio com resultado incerto | Permanecer na unidade original e consultar a operação. Se necessário, repetir o mesmo pedido com a mesma chave. Resolver a incerteza antes de trocar de contexto. |
-| Reserva confirmada e ainda AGENDADA | Na unidade incorreta, cancelar e manter o registro histórico. Depois, escolher a unidade correta e criar outra reserva com os cadastros e horários dessa unidade e uma nova chave. |
+| Reserva confirmada e ainda AGENDADA | Se o horário final ainda não passou, cancelar na unidade incorreta e manter o histórico. Depois, escolher a unidade correta e criar outra reserva com os vínculos dessa unidade e uma nova chave. Após o fim previsto, cancelar fica bloqueado: registrar o desfecho real como concluído ou falta; não há transferência entre empresas. |
 | Atendimento já CONCLUÍDO, CANCELADO ou FALTOU | Não há reabertura, mudança para outro estado final nem transferência de empresa pela interface. É um limite conhecido da entrega; não apresentar alteração direta no banco como funcionalidade do produto. |
 
 O ensaio desta revisão cancelou uma reserva no Centro e criou outra na Vila. As reservas e os clientes permaneceram com identificadores distintos e empresas diferentes; o sistema não moveu nem reaproveitou um vínculo de outra unidade.
@@ -60,7 +60,7 @@ O ensaio desta revisão cancelou uma reserva no Centro e criou outra na Vila. As
 
 Usamos o mesmo dashboard nos dois momentos para não exigir outra navegação nem esconder pendências quando o turno muda. Não existe uma mudança automática de tela ou de prioridade por turno. O painel mostra todos os AGENDADOS; atrasado significa fim previsto já passado, com destaque e prioridade na lista. Os indicadores respeitam profissional e ignoram o filtro de data da lista para manter pendências globais visíveis. O dia civil usa o fuso da empresa.
 
-Pendente de finalização significa que a recepção ainda não registrou um desfecho. O sistema não presume falta só porque o horário passou. A pessoa responsável decide entre CONCLUIDO, CANCELADO e FALTOU. Conclusão e falta só são aceitas a partir do início previsto; cancelar pode ocorrer antes. Repetir o mesmo estado final é seguro; trocá-lo por outro é recusado.
+Pendente de finalização significa que a recepção ainda não registrou um desfecho. O sistema não presume falta só porque o horário passou. A pessoa responsável decide entre CONCLUIDO, CANCELADO e FALTOU. Conclusão e falta só são aceitas a partir do início previsto. Cancelar é permitido até o instante final do agendamento, inclusive; depois dele, apenas concluir ou marcar falta. Repetir o mesmo estado final é seguro; trocá-lo por outro é recusado.
 
 ### Cadastros e histórico
 
@@ -77,6 +77,7 @@ Pendente de finalização significa que a recepção ainda não registrou um des
 | Serviço demora | O cliente HTTP tem tempo limite padrão de 12 segundos por tentativa. Consultas elegíveis podem repetir uma vez; o tempo total percebido pode ser maior. A tela informa a demora e oferece recuperação. |
 | Campo recusado pela API | Mensagem do campo, com os valores digitados preservados. Campos extras não são aceitos pelo servidor. |
 | Telefone já cadastrado | Buscar o registro existente em vez de criar outro contato para o mesmo telefone na unidade. |
+| Cancelar após o fim previsto | HTTP 409 PRAZO_CANCELAMENTO_ENCERRADO; a tela bloqueia a ação, explica o motivo e orienta concluir ou marcar falta. |
 | Horário ocupado por outra pessoa | HTTP 409 HORARIO_OCUPADO; preservar cliente e serviços, atualizar a disponibilidade e exigir outro horário. |
 | Empresa ou cadastro ficou inativo | Bloquear a operação incompatível e orientar nova seleção. A API revalida mesmo que a tela tenha carregado antes da alteração. |
 | Resposta de gravação perdida | Não assumir que falhou. Consultar o resultado da reserva pela chave ou a situação do atendimento antes de repetir explicitamente a mesma ação. |
@@ -218,7 +219,7 @@ A suíte unitária cobre configuração, proteção do banco de testes e exclus�
 
 O runner valida o destino, aplica as migrações existentes e executa os testes HTTP com MySQL real. Não há fallback para o banco de desenvolvimento, reset automático, truncate ou limpeza global. A suíte cria seus dados e remove apenas seus próprios registros.
 
-Os 84 testes de integração foram executados com sucesso no MySQL 8.4.0 local, em barbearia_trabalho_test. A seção Verificação local com MySQL registra as evidências.
+Os 86 testes de integração foram executados com sucesso no MySQL 8.4.0 local, em barbearia_trabalho_test. A seção Verificação local com MySQL registra as evidências.
 
 ## Cadastros da API
 
@@ -268,7 +269,7 @@ Em caso de demora ou resposta perdida, consultar /operacoes/:chave ou repetir ex
 
 A confirmação usa transação com bloqueios parametrizados, primeiro na empresa e depois no profissional, com nova checagem de situação, expediente e sobreposição antes de gravar a reserva e os itens contratados. Alterações de empresa, profissionais e serviços usam a mesma coordenação. A serialização por empresa simplifica a consistência para o volume da recepção; empresas diferentes continuam independentes. Conflitos e falhas transacionais têm mensagens de recuperação, sem detalhes do banco. A suíte de integração verificou esses bloqueios nos cenários de concorrência e rollback com MySQL 8.4.0.
 
-AGENDADO pode virar CONCLUIDO, CANCELADO ou FALTOU. Concluir e marcar falta exigem que o início previsto tenha chegado. Repetir o mesmo estado final não faz outra alteração; mudar um estado final para outro retorna 409 ESTADO_INVALIDO. Cancelar libera a ocupação sem apagar o histórico. Não existe DELETE de agendamento nem edição de horário; para remarcar, cancelar e cadastrar outra reserva.
+AGENDADO pode virar CONCLUIDO, CANCELADO ou FALTOU. Concluir e marcar falta exigem que o início previsto tenha chegado. Repetir o mesmo estado final não faz outra alteração; mudar um estado final para outro retorna 409 ESTADO_INVALIDO. Cancelar libera a ocupação sem apagar o histórico, mas só é permitido até o instante final, inclusive. Após esse prazo, a API retorna 409 PRAZO_CANCELAMENTO_ENCERRADO com orientação para concluir ou marcar falta. Repetir um cancelamento já confirmado continua seguro, inclusive depois do prazo, sem efetuar nova alteração. Não existe DELETE de agendamento nem edição de horário; para remarcar dentro do prazo, cancelar e cadastrar outra reserva.
 
 O painel inclui todos os AGENDADOS, inclusive pendências de dias anteriores. Atrasado significa fim anterior ao instante atual. A lista prioriza atrasados e depois os demais, com paginação estável por início e id dentro de cada grupo. Indicadores pendentes, atrasados e hoje respeitam o profissional, mas ignoram o filtro de data da lista para manter as pendências globais visíveis. Hoje é o dia civil da empresa.
 
@@ -296,7 +297,7 @@ A primeira entrada exige escolher uma empresa ativa. O sistema guarda somente o 
 
 O dashboard apresenta indicadores, pendências vencidas e futuras, filtros por data e profissional, paginação e detalhes dos serviços contratados. Os dados são atualizados a cada 30 segundos e podem ser atualizados manualmente. Erros de leitura não apagam os filtros; dados antigos ainda visíveis são identificados como última consulta. Empresa inativa bloqueia a lista e oferece outra seleção.
 
-O menu lateral oferece os submenus de clientes, profissionais, serviços e agendamentos. Os cadastros web permitem buscar, paginar, cadastrar e editar dados da empresa selecionada. Profissionais e serviços podem ser filtrados por situação e desativados com confirmação, preservando reservas e histórico. A agenda permite consultar reservas e horários livres. A nova reserva oferece cadastro rápido de cliente, revisão e confirmação. Os detalhes permitem concluir, cancelar e marcar falta, com confirmação e atualização das pendências.
+O menu lateral oferece os submenus de clientes, profissionais, serviços e agendamentos. Os cadastros web permitem buscar, paginar, cadastrar e editar dados da empresa selecionada. Profissionais e serviços podem ser filtrados por situação e desativados com confirmação, preservando reservas e histórico. A agenda permite consultar reservas e horários livres. A nova reserva oferece cadastro rápido de cliente, revisão e confirmação. Os detalhes permitem concluir, cancelar e marcar falta, cada ação com modal de confirmação antes do envio e atualização das pendências após o sucesso. O modal identifica cliente, unidade, profissional e intervalo e avisa que o desfecho não pode ser desfeito. O cancelamento fica indisponível após o fim previsto, com o motivo visível e uma explicação ao tentar acioná-lo. A confirmação aberta também acompanha o vencimento do prazo. O componente é compartilhado pelo painel, agenda, histórico geral e histórico do cliente.
 
 ```bash
 npm run build:web
@@ -365,9 +366,9 @@ No novo agendamento, buscar e selecionar um cliente existente ou cadastrar um cl
 
 Cada pedido de reserva usa uma chave UUID enviada em Idempotency-Key. Antes do envio, a chave e o corpo imutável são guardados em sessionStorage por empresa, sem nome ou telefone. Enquanto uma confirmação estiver incerta, o formulário bloqueia alterações e troca de contexto, oferecendo consulta do resultado. Se a consulta ainda retornar 404, a recepção pode repetir explicitamente o mesmo pedido com a mesma chave. Não há repetição automática de gravações. Após recarregar a mesma aba, abrir Novo agendamento na empresa original para recuperar a consulta pendente. Fechar a sessão do navegador ou limpar seu armazenamento elimina essa recuperação local; o atendimento eventualmente gravado continua consultável na agenda.
 
-Nos detalhes do atendimento, concluir ou marcar falta só fica disponível a partir do início previsto. Cancelar pode ocorrer antes e mantém o histórico. Todas as ações exigem confirmação, e a API revalida o estado. Resposta incerta de finalização exige consultar a situação antes de repetir a mesma ação; as demais ações ficam bloqueadas até resolver a consulta. Uma atualização confirmada invalida as consultas da empresa para atualizar painel, agenda e histórico.
+Nos detalhes do atendimento, concluir ou marcar falta só fica disponível a partir do início previsto. Cancelar é permitido até o instante final, inclusive, e mantém o histórico; após o fim previsto, só concluir ou marcar falta. As três ações exigem confirmação em modal, e a API revalida o estado e o prazo. Resposta incerta de finalização exige consultar a situação antes de repetir a mesma ação; as demais ações ficam bloqueadas até resolver a consulta. Uma atualização confirmada invalida as consultas da empresa para atualizar painel, agenda e histórico.
 
-Os testes de navegador cobrem a reserva e o cancelamento contra NestJS com persistência isolada, conflitos controlados, perda de resposta antes e depois da gravação, recuperação após recarregar, chave e corpo reutilizados, cadastro rápido, conclusão, falta e tela de celular. Eles não comprovam transações MySQL; essa verificação foi feita pela suíte separada de 84 testes com banco real.
+Os testes de navegador cobrem a reserva e o cancelamento contra NestJS com persistência isolada, conflitos controlados, perda de resposta antes e depois da gravação, recuperação após recarregar, chave e corpo reutilizados, cadastro rápido, conclusão, falta e tela de celular. Eles não comprovam transações MySQL; essa verificação foi feita pela suíte separada de 86 testes com banco real.
 
 ## Dados de demonstração
 
