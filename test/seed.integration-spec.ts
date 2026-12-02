@@ -50,7 +50,7 @@ describe('Seed em MySQL exclusivo de testes', () => {
   });
   it('repete no mesmo dia sem duplicar e preserva alterações de cadastros e finalizações', async () => {
     const first = await seedDemo(db, now);
-    expect(first.inserted).toBe(12);
+    expect(first.inserted).toBe(20);
     await db.cliente.update({
       where: { id: 10001 },
       data: { nome: 'Editado pela recepção' },
@@ -64,10 +64,10 @@ describe('Seed em MySQL exclusivo de testes', () => {
       data: { status: 'CANCELADO' },
     });
     const second = await seedDemo(db, now);
-    expect(second).toMatchObject({ inserted: 0, reused: 12 });
+    expect(second).toMatchObject({ inserted: 0, reused: 20 });
     expect(
       await db.agendamento.count({ where: { empresaId: { in: ids } } }),
-    ).toBe(12);
+    ).toBe(20);
     expect(
       (await db.cliente.findUniqueOrThrow({ where: { id: 10001 } })).nome,
     ).toBe('Editado pela recepção');
@@ -88,7 +88,7 @@ describe('Seed em MySQL exclusivo de testes', () => {
       orderBy: { id: 'asc' },
     });
     const next = await seedDemo(db, new Date('2026-11-27T15:00:00Z'));
-    expect(next.inserted).toBe(12);
+    expect(next.inserted).toBe(20);
     expect(
       await db.agendamento.findMany({
         where: { id: { in: before.map((item) => item.id) } },

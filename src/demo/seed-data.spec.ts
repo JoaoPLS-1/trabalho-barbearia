@@ -34,6 +34,11 @@ describe('Plano de demonstração sem acesso ao banco', () => {
   });
   it('inclui futuro, atraso, todos os estados finais e histórico com preço contratado distinto', () => {
     for (const group of seedPlan(now)) {
+      expect(group.agendamentos).toHaveLength(10);
+      for (const item of group.agendamentos.filter(
+        (a) => a.status !== 'AGENDADO',
+      ))
+        expect(item.fim.getTime()).toBeLessThan(now.getTime());
       expect(
         group.agendamentos.some(
           (a) => a.status === 'AGENDADO' && a.inicio > now,
@@ -63,7 +68,7 @@ describe('Plano de demonstração sem acesso ao banco', () => {
       plan.flatMap((g) => g.agendamentos.map((a) => a.chaveOperacao));
     expect(keys(first)).toEqual(keys(same));
     expect(keys(first).some((key) => keys(next).includes(key))).toBe(false);
-    expect(new Set(keys(first)).size).toBe(12);
+    expect(new Set(keys(first)).size).toBe(20);
     expect(demoKey('exemplo')).toMatch(
       /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
     );

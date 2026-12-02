@@ -140,6 +140,42 @@ export function seedPlan(now: Date) {
         services: [3],
         status: 'FALTOU' as const,
       },
+      {
+        name: 'concluido-barba',
+        offset: -1,
+        hour: 11,
+        cliente: 1,
+        profissional: 1,
+        services: [1],
+        status: 'CONCLUIDO' as const,
+      },
+      {
+        name: 'concluido-completo',
+        offset: -3,
+        hour: 14,
+        cliente: 2,
+        profissional: 0,
+        services: [0, 1],
+        status: 'CONCLUIDO' as const,
+      },
+      {
+        name: 'cancelado-recente',
+        offset: -1,
+        hour: 15,
+        cliente: 0,
+        profissional: 1,
+        services: [2],
+        status: 'CANCELADO' as const,
+      },
+      {
+        name: 'faltou-recente',
+        offset: -1,
+        hour: 16,
+        cliente: 1,
+        profissional: 0,
+        services: [0],
+        status: 'FALTOU' as const,
+      },
     ];
     return {
       company: {
@@ -156,7 +192,7 @@ export function seedPlan(now: Date) {
       agendamentos: scenarios.map((scenario) => {
         const inicio = instant(scenario.offset, scenario.hour);
         const services = scenario.services.map((i) => servicos[i]);
-        const precoHistorico = scenario.status === 'CONCLUIDO';
+        const precoHistorico = scenario.name === 'concluido';
         const items = services.map((service) => ({
           empresaId: company.id,
           servicoId: service.id,
