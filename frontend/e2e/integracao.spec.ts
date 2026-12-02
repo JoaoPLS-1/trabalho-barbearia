@@ -42,7 +42,9 @@ test('fluxo integrado: reserva, consulta, cancelamento e troca de empresa isolam
     .getByRole('button', { name: 'Cancelar agendamento', exact: true })
     .click();
   await page.getByRole('button', { name: 'Confirmar ação' }).click();
-  await expect(page.getByRole('dialog')).toContainText('Cancelado');
+  await expect(
+    page.getByRole('dialog', { name: 'Detalhes do atendimento', exact: true }),
+  ).toContainText('Cancelado');
   await page
     .getByRole('button', { name: 'Fechar detalhes do atendimento' })
     .click();

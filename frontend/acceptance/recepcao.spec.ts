@@ -44,7 +44,9 @@ test('recepção real: pendência, cadastro rápido, reserva, cancelamento, snap
     .getByRole('button', { name: 'Concluir atendimento', exact: true })
     .click();
   await page.getByRole('button', { name: 'Confirmar ação' }).click();
-  await expect(page.getByRole('dialog')).toContainText('Concluído');
+  await expect(
+    page.getByRole('dialog', { name: 'Detalhes do atendimento', exact: true }),
+  ).toContainText('Concluído');
   await page
     .getByRole('button', { name: 'Fechar detalhes do atendimento' })
     .click();
@@ -103,7 +105,9 @@ test('recepção real: pendência, cadastro rápido, reserva, cancelamento, snap
     .getByRole('button', { name: 'Cancelar agendamento', exact: true })
     .click();
   await page.getByRole('button', { name: 'Confirmar ação' }).click();
-  await expect(page.getByRole('dialog')).toContainText('Cancelado');
+  await expect(
+    page.getByRole('dialog', { name: 'Detalhes do atendimento', exact: true }),
+  ).toContainText('Cancelado');
   await page
     .getByRole('button', { name: 'Fechar detalhes do atendimento' })
     .click();

@@ -232,7 +232,9 @@ test('cancelamento real: confirmação altera a situação e atualiza os detalhe
   );
   await page.getByRole('button', { name: 'Confirmar ação' }).click();
   expect((await response).status()).toBe(200);
-  await expect(page.getByRole('dialog')).toContainText('Cancelado');
+  await expect(
+    page.getByRole('dialog', { name: 'Detalhes do atendimento', exact: true }),
+  ).toContainText('Cancelado');
   await expect(
     page.getByRole('button', { name: 'Cancelar agendamento', exact: true }),
   ).toHaveCount(0);
