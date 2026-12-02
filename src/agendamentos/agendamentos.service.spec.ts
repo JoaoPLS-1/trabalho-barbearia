@@ -190,4 +190,53 @@ describe('Reserva e finalização transacionais', () => {
       service.atualizarStatus(1, item.id, { status: 'CANCELADO' }),
     ).rejects.toThrow('foi alterado');
   });
+  it.each([
+    ['antes do fim', '2030-01-07T12:29:59.999Z'],
+    ['no instante final', '2030-01-07T12:30:00.000Z'],
+  ])('permite cancelar %s', async (_label, instant) => {
+    const { db, service } = setup();
+    db.rows.push(reservaFixture());
+    vi.setSystemTime(new Date(instant));
+    await expect(
+      service.atualizarStatus(1, 41, { status: 'CANCELADO' }),
+    ).resolves.toMatchObject({ status: 'CANCELADO' });
+    expect(db.agendamento.updateMany).toHaveBeenCalledTimes(1);
+  });
+
+  it.each(['2030-01-07T12:30:00.001Z', '2030-01-08T10:00:00.000Z'])(
+    'recusa cancelamento após o fim em %s sem gravar',
+    async (instant) => {
+      const { db, service } = setup();
+      db.rows.push(reservaFixture());
+      vi.setSystemTime(new Date(instant));
+      await expect(
+        service.atualizarStatus(1, 41, { status: 'CANCELADO' }),
+      ).rejects.toThrow('Não é possível cancelar após o horário final');
+      expect(db.agendamento.updateMany).not.toHaveBeenCalled();
+      expect(db.rows[0].status).toBe('AGENDADO');
+    },
+  );
+
+  it.each(['CONCLUIDO', 'FALTOU'] as const)(
+    'permite %s após o fim',
+    async (status) => {
+      const { db, service } = setup();
+      db.rows.push(reservaFixture());
+      vi.setSystemTime(new Date('2030-01-08T10:00:00Z'));
+      await expect(
+        service.atualizarStatus(1, 41, { status }),
+      ).resolves.toMatchObject({ status });
+    },
+  );
+
+  it('recupera cancelamento já confirmado mesmo após o prazo', async () => {
+    const { db, service } = setup();
+    db.rows.push(reservaFixture());
+    await service.atualizarStatus(1, 41, { status: 'CANCELADO' });
+    vi.setSystemTime(new Date('2030-01-08T10:00:00Z'));
+    await expect(
+      service.atualizarStatus(1, 41, { status: 'CANCELADO' }),
+    ).resolves.toMatchObject({ status: 'CANCELADO' });
+    expect(db.agendamento.updateMany).toHaveBeenCalledTimes(1);
+  });
 });

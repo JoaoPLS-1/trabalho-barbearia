@@ -228,13 +228,22 @@ export class AgendamentosService {
             'Este atendimento já foi finalizado e não pode mudar de estado.',
         });
       }
-      if (dto.status !== 'CANCELADO' && item.inicio > new Date()) {
+      await tx.$queryRaw`SELECT id FROM profissionais WHERE id = ${item.profissionalId} AND empresaId = ${empresaId} FOR UPDATE`;
+      const agora = new Date();
+      if (dto.status === 'CANCELADO' && agora > item.fim) {
+        throw new ConflictException({
+          code: 'PRAZO_CANCELAMENTO_ENCERRADO',
+          message:
+            'Não é possível cancelar após o horário final do agendamento. Marque como concluído ou falta.',
+        });
+      }
+      if (dto.status !== 'CANCELADO' && item.inicio > agora) {
         throw new ConflictException({
           code: 'ESTADO_INVALIDO',
           message: 'Aguarde o início previsto para concluir ou marcar falta.',
         });
       }
-      await tx.$queryRaw`SELECT id FROM profissionais WHERE id = ${item.profissionalId} AND empresaId = ${empresaId} FOR UPDATE`;
+
       const result = await tx.agendamento.updateMany({
         where: { id, empresaId, status: 'AGENDADO' },
         data: { status: dto.status },

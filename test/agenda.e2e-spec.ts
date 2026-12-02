@@ -293,4 +293,44 @@ describe('Agenda HTTP sem banco', () => {
       expect(JSON.stringify(response.body)).not.toContain('detalhe interno');
     },
   );
+  it.each([
+    ['2030-01-07T12:29:59.999Z', 200],
+    ['2030-01-07T12:30:00.000Z', 200],
+    ['2030-01-07T09:30:00.001-03:00', 409],
+    ['2030-01-08T10:00:00.000Z', 409],
+  ])(
+    'cancelamento em %s retorna %s e respeita o prazo',
+    async (instant, expected) => {
+      db.rows.push(reservaFixture());
+      vi.setSystemTime(new Date(instant));
+      const response = await request(app.getHttpServer())
+        .patch('/agendamentos/41/status')
+        .set('x-empresa-id', '1')
+        .send({ status: 'CANCELADO' })
+        .expect(expected);
+      if (expected === 409) {
+        expect(response.body).toMatchObject({
+          code: 'PRAZO_CANCELAMENTO_ENCERRADO',
+          message:
+            'Não é possível cancelar após o horário final do agendamento. Marque como concluído ou falta.',
+        });
+        expect(db.agendamento.updateMany).not.toHaveBeenCalled();
+        expect(db.rows[0].status).toBe('AGENDADO');
+      } else expect(response.body.status).toBe('CANCELADO');
+    },
+  );
+
+  it.each(['CONCLUIDO', 'FALTOU'])(
+    'HTTP permite %s após o prazo de cancelamento',
+    async (status) => {
+      db.rows.push(reservaFixture());
+      vi.setSystemTime(new Date('2030-01-08T10:00:00Z'));
+      const response = await request(app.getHttpServer())
+        .patch('/agendamentos/41/status')
+        .set('x-empresa-id', '1')
+        .send({ status })
+        .expect(200);
+      expect(response.body.status).toBe(status);
+    },
+  );
 });

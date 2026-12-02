@@ -372,4 +372,44 @@ describe('Agenda concorrente com MySQL real', () => {
       ).toBe(50 * 60000);
     }
   });
+  it.each(['CONCLUIDO', 'FALTOU'])(
+    'MySQL recusa cancelar atendimento encerrado e permite %s preservando histórico',
+    async (status) => {
+      const created = await reservar(0, randomUUID()).expect(201);
+      await prisma.agendamento.update({
+        where: { id: created.body.id },
+        data: {
+          inicio: new Date(Date.now() - 3600000),
+          fim: new Date(Date.now() - 1800000),
+        },
+      });
+      const path = '/agendamentos/' + created.body.id + '/status';
+      const rejected = await request(app.getHttpServer())
+        .patch(path)
+        .set('x-empresa-id', String(empresas[0]))
+        .send({ status: 'CANCELADO' })
+        .expect(409);
+      expect(rejected.body.code).toBe('PRAZO_CANCELAMENTO_ENCERRADO');
+      expect(
+        await prisma.agendamento.findUniqueOrThrow({
+          where: { id: created.body.id },
+        }),
+      ).toMatchObject({ status: 'AGENDADO' });
+      await request(app.getHttpServer())
+        .patch(path)
+        .set('x-empresa-id', String(empresas[0]))
+        .send({ status })
+        .expect(200);
+      expect(
+        await prisma.agendamento.findUniqueOrThrow({
+          where: { id: created.body.id },
+        }),
+      ).toMatchObject({ status });
+      expect(
+        await prisma.agendamentoServico.count({
+          where: { agendamentoId: created.body.id },
+        }),
+      ).toBe(1);
+    },
+  );
 });
