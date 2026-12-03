@@ -286,3 +286,91 @@ test('formulário: recarregar pede confirmação e cancelar preserva o texto', a
     'Rascunho ao recarregar',
   );
 });
+
+for (const [kind, name, extra] of [
+  [
+    'servicos',
+    'Serviço da disponibilidade',
+    { preco: '15.00', duracaoMin: 15 },
+  ],
+  ['profissionais', 'Profissional da disponibilidade', {}],
+] as const) {
+  test(
+    kind +
+      ': ativação remove descontinuado e desativação restaura a descrição sem renomear',
+    async ({ page }) => {
+      const base = 'http://127.0.0.1:43117/' + kind;
+      const headers = { 'x-empresa-id': '1' };
+      // Exercita também a compatibilidade com nomes antigos, sem alterar snapshots.
+      const created = await page.request.post(base, {
+        headers,
+        data: { nome: name + ' (descontinuado)', ...extra },
+      });
+      expect(created.status()).toBe(201);
+      const item = await created.json();
+      const resource = base + '/' + item.id;
+      expect(
+        (
+          await page.request.patch(resource, {
+            headers,
+            data: { ativo: false },
+          })
+        ).status(),
+      ).toBe(200);
+      await start(page, '/' + kind);
+      const row = page
+        .getByRole('listitem')
+        .filter({ has: page.getByRole('heading', { name, exact: true }) });
+      await expect(row).toContainText(
+        'Descontinuado: indisponível para novos agendamentos.',
+      );
+      await row
+        .getByRole('link', { name: 'Editar ' + name, exact: true })
+        .click();
+      await expect(page.getByLabel('Nome', { exact: false })).toHaveValue(name);
+      const available = page.getByRole('checkbox');
+      await available.check();
+      await expect(
+        page.getByText('Descontinuado:', { exact: false }),
+      ).toHaveCount(0);
+      const activated = page.waitForResponse(
+        (r) =>
+          r.request().method() === 'PATCH' &&
+          new URL(r.url()).pathname === '/' + kind + '/' + item.id,
+      );
+      await page.getByRole('button', { name: 'Salvar cadastro' }).click();
+      expect(await (await activated).json()).toMatchObject({
+        nome: name,
+        ativo: true,
+      });
+      await expect(row.getByText('Ativo', { exact: true })).toBeVisible();
+      await expect(row).not.toContainText('Descontinuado');
+      await page.reload();
+      await expect(row).not.toContainText('Descontinuado');
+      await row
+        .getByRole('link', { name: 'Editar ' + name, exact: true })
+        .click();
+      await available.uncheck();
+      await expect(
+        page.getByText('Descontinuado:', { exact: false }),
+      ).toBeVisible();
+      await page.getByRole('button', { name: 'Salvar cadastro' }).click();
+      const deactivated = page.waitForResponse(
+        (r) =>
+          r.request().method() === 'PATCH' &&
+          new URL(r.url()).pathname === '/' + kind + '/' + item.id,
+      );
+      await page.getByRole('button', { name: 'Confirmar desativação' }).click();
+      expect(await (await deactivated).json()).toMatchObject({
+        nome: name,
+        ativo: false,
+      });
+      await expect(row).toContainText(
+        'Descontinuado: indisponível para novos agendamentos.',
+      );
+      await expect(
+        row.getByRole('heading', { name, exact: true }),
+      ).toBeVisible();
+    },
+  );
+}

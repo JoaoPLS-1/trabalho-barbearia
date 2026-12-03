@@ -8,6 +8,7 @@ import { Dialog } from '../../components/Dialog';
 import { useUnsavedChanges } from '../../components/UnsavedChanges';
 import {
   cadastros,
+  cadastroName,
   decimalPrice,
   type Cadastro,
   type CadastroKind,
@@ -72,7 +73,7 @@ function Editor({ kind, item }: { kind: CadastroKind; item?: Cadastro }) {
   const [initial] = useState<Values>(() =>
     item
       ? {
-          nome: item.nome,
+          nome: cadastroName(item, kind),
           telefone: item.telefone ?? '',
           preco: item.preco?.replace('.', ',') ?? '',
           duracaoMin: String(item.duracaoMin ?? 30),
@@ -88,7 +89,9 @@ function Editor({ kind, item }: { kind: CadastroKind; item?: Cadastro }) {
   const dirty = JSON.stringify(initial) !== JSON.stringify(values);
   const mutation = useMutation({
     mutationFn: () => {
-      const body: Record<string, unknown> = { nome: values.nome.trim() };
+      const body: Record<string, unknown> = {
+        nome: cadastroName(values, kind).trim(),
+      };
       if (kind === 'clientes') body.telefone = values.telefone;
       if (kind === 'servicos') {
         body.preco = decimalPrice(values.preco);
@@ -297,7 +300,10 @@ function Editor({ kind, item }: { kind: CadastroKind; item?: Cadastro }) {
               <span>
                 Disponível para novos agendamentos
                 <small>
-                  Desativar mantém o histórico e os agendamentos existentes.
+                  {values.ativo
+                    ? 'Disponível para receber novos agendamentos.'
+                    : 'Descontinuado: indisponível para novos agendamentos.'}{' '}
+                  O histórico e os agendamentos existentes são mantidos.
                 </small>
               </span>
             </label>

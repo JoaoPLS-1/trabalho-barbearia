@@ -2270,3 +2270,10 @@ button:disabled {
   cursor: not-allowed;
   opacity: 0.58;
 }
+
+.catalog-availability {
+  display: block;
+  margin-top: 7px;
+  color: var(--muted);
+  font-size: 13px;
+}

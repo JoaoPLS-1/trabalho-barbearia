@@ -8,7 +8,12 @@ import { money, phone } from '../../lib/format';
 import type { Page } from '../../lib/types';
 import { useActiveCompany } from '../../app/company-context';
 import { StatePanel } from '../../components/StatePanel';
-import { cadastros, type Cadastro, type CadastroKind } from './config';
+import {
+  cadastros,
+  cadastroName,
+  type Cadastro,
+  type CadastroKind,
+} from './config';
 
 export function CadastroList({ kind }: { kind: CadastroKind }) {
   const company = useActiveCompany();
@@ -180,7 +185,7 @@ export function CadastroList({ kind }: { kind: CadastroKind }) {
                     <Icon aria-hidden="true" />
                   </div>
                   <div className="catalog-info">
-                    <h2>{item.nome}</h2>
+                    <h2>{cadastroName(item, kind)}</h2>
                     {kind === 'clientes' ? (
                       <span>{phone(item.telefone ?? '')}</span>
                     ) : (
@@ -191,6 +196,11 @@ export function CadastroList({ kind }: { kind: CadastroKind }) {
                       >
                         {item.ativo ? 'Ativo' : 'Inativo'}
                       </span>
+                    )}
+                    {kind !== 'clientes' && item.ativo === false && (
+                      <small className="catalog-availability">
+                        Descontinuado: indisponível para novos agendamentos.
+                      </small>
                     )}
                   </div>
                   {kind === 'servicos' && (
@@ -213,7 +223,11 @@ export function CadastroList({ kind }: { kind: CadastroKind }) {
                       className="button secondary small"
                       to={'/' + kind + '/' + item.id + '/editar'}
                     >
-                      Editar<span className="sr-only"> {item.nome}</span>
+                      Editar
+                      <span className="sr-only">
+                        {' '}
+                        {cadastroName(item, kind)}
+                      </span>
                     </Link>
                   </div>
                 </li>

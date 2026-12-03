@@ -75,7 +75,7 @@ export function seedPlan(now: Date) {
       { nome: 'Barba', preco: '25.00', duracaoMin: 20, ativo: true },
       { nome: 'Corte e barba', preco: '60.00', duracaoMin: 50, ativo: true },
       {
-        nome: 'Contorno (descontinuado)',
+        nome: 'Contorno',
         preco: '15.00',
         duracaoMin: 15,
         ativo: false,

@@ -36,3 +36,14 @@ export function decimalPrice(value: string): string | null {
     integer.replace(/^0+(?=\d)/, '') + '.' + fraction.padEnd(2, '0');
   return result === '0.00' ? null : result;
 }
+
+// Compatibilidade com nomes antigos de demonstração: a situação não faz parte do nome.
+export function cadastroName(
+  item: Pick<Cadastro, 'nome'>,
+  kind: CadastroKind,
+): string {
+  if (kind === 'clientes') return item.nome;
+  return (
+    item.nome.replace(/\s*\(descontinuad[oa]\)\s*$/i, '').trim() || item.nome
+  );
+}
